@@ -17,6 +17,8 @@ Edit Markdown in place and read the original Markdown back when your application
 
 ## Quick start
 
+### <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/html5/html5-original.svg" width="18" alt="" /> HTML
+
 ```html
 <link href="https://cdn.jsdelivr.net/gh/byuwur/md.view@latest/md.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/gh/byuwur/code.view@latest/code.min.css" rel="stylesheet" />
@@ -51,22 +53,254 @@ Allow the script and style origins in your CSP. Authorize inline initialization 
 
 ### npm and frameworks
 
-Install with `npm install @byuwur/md.edit`. Import the base stylesheet once. Add `@byuwur/md.edit/themes.css` when using the optional palettes.
+In an existing project, install the package and use the file shown for your framework.
 
-```js
+```sh
+npm install @byuwur/md.edit
+```
+
+The examples import the base stylesheet. Add `@byuwur/md.edit/themes.css` for optional palettes. The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library’s classic global.
+
+MD.view installs with the editor. React uses `value` and `onChange`, Vue supports `v-model`, Svelte supports `bind:value`, and Angular supports `FormControl`. Reflected user edits keep the active document. Changing an initialization-only setting or loading a new URL can recreate the native editor and reset undo history.
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/javascript/javascript-original.svg" width="18" alt="" /> Vanilla JS</summary>
+
+`src/main.js`
+
+```javascript
 import { createInstance } from "@byuwur/md.edit";
 import "@byuwur/md.edit/style.css";
 
-const view = createInstance(document.querySelector("#example"), "# Example");
+const host = document.createElement("div");
+document.body.append(host);
+const view = createInstance(host, "# Example");
 await view.ready;
 // Call view.update(value, options) for changes and view.destroy() on unmount.
 ```
 
-The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library?s classic global.
+</details>
 
-React, Vue, Svelte, Angular and Solid components are the default exports of `/react`, `/vue`, `/svelte`, `/angular` and `/solid`. Pass `value` and `options` on the component. Preact uses `/react` with `react` and `react-dom` aliased to `preact/compat`. For a Light DOM custom element, import `defineElement` from `/element`, call it in the browser and set the `value` property of `<by-md-edit>`.
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/react/react-original.svg" width="18" alt="" /> React</summary>
 
-MD.view installs with the editor. React uses `value` and `onChange`, Vue supports `v-model`, Svelte supports `bind:value`, and Angular supports `FormControl`. Reflected user edits keep the active document. Changing an initialization-only setting or loading a new URL can recreate the native editor and reset undo history.
+`src/App.jsx`
+
+```jsx
+import React, { useState } from "react";
+import MarkdownEditor from "@byuwur/md.edit/react";
+import "@byuwur/md.edit/style.css";
+
+export default function App() {
+  const [value, setValue] = useState("# Example");
+  return <MarkdownEditor value={value} onChange={setValue} />;
+}
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/angular/angular-original.svg" width="18" alt="" /> Angular</summary>
+
+`src/main.ts`
+
+```typescript
+import { Component } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { bootstrapApplication } from "@angular/platform-browser";
+import MarkdownEditor from "@byuwur/md.edit/angular";
+import "@byuwur/md.edit/style.css";
+
+@Component({
+  selector: "app-root",
+  standalone: true,
+  imports: [FormsModule, MarkdownEditor],
+  template: '<by-md-edit [(ngModel)]="value" />'
+})
+class App {
+  value = "# Example";
+}
+
+bootstrapApplication(App).catch(console.error);
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/vuejs/vuejs-original.svg" width="18" alt="" /> Vue</summary>
+
+`src/App.vue`
+
+```vue
+<script setup>
+import { ref } from "vue";
+import MarkdownEditor from "@byuwur/md.edit/vue";
+import "@byuwur/md.edit/style.css";
+
+const value = ref("# Example");
+</script>
+
+<template>
+  <MarkdownEditor v-model="value" />
+</template>
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/svelte/svelte-original.svg" width="18" alt="" /> Svelte</summary>
+
+`src/App.svelte`
+
+```svelte
+<script>
+  import MarkdownEditor from "@byuwur/md.edit/svelte";
+  import "@byuwur/md.edit/style.css";
+
+  let value = $state("# Example");
+</script>
+
+<MarkdownEditor bind:value />
+```
+
+</details>
+
+<details>
+<summary><img src="https://github.com/solidjs.png?size=48" width="18" alt="" /> Solid</summary>
+
+`src/App.jsx`
+
+```jsx
+import { createSignal } from "solid-js";
+import MarkdownEditor from "@byuwur/md.edit/solid";
+import "@byuwur/md.edit/style.css";
+
+export default function App() {
+  const [value, setValue] = createSignal("# Example");
+  return <MarkdownEditor value={value()} onChange={setValue} />;
+}
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/preactjs/preact-www@f934b07c6929c03bc72701a9c141afdacfed481e/src/assets/app-icon.png" width="18" alt="" /> Preact</summary>
+
+Use a Preact project with `@preact/preset-vite`, which aliases React to `preact/compat`.
+
+`src/app.jsx`
+
+```jsx
+import React, { useState } from "react";
+import MarkdownEditor from "@byuwur/md.edit/react";
+import "@byuwur/md.edit/style.css";
+
+export function App() {
+  const [value, setValue] = useState("# Example");
+  return <MarkdownEditor value={value} onChange={setValue} />;
+}
+
+export default App;
+```
+
+</details>
+
+<details>
+<summary><img src="https://assets.vercel.com/image/upload/v1662130559/nextjs/Icon_dark_background.png" width="18" alt="" /> Next.js</summary>
+
+`app/page.jsx`
+
+```jsx
+"use client";
+
+import React, { useState } from "react";
+import MarkdownEditor from "@byuwur/md.edit/react";
+import "@byuwur/md.edit/style.css";
+
+export default function App() {
+  const [value, setValue] = useState("# Example");
+  return <MarkdownEditor value={value} onChange={setValue} />;
+}
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/nuxt/nuxt.com@1f83e35d457732b156cc3be1a6f0c726c1496220/public/icon.png" width="18" alt="" /> Nuxt</summary>
+
+`app/app.vue`
+
+```vue
+<script setup>
+import { ref } from "vue";
+import MarkdownEditor from "@byuwur/md.edit/vue";
+import "@byuwur/md.edit/style.css";
+
+const value = ref("# Example");
+</script>
+
+<template>
+  <MarkdownEditor v-model="value" />
+</template>
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/sveltejs/svelte.dev@7fb7bc77f670eab419ca992eccc2b8d7b01138f6/apps/svelte.dev/static/favicon.png" width="18" alt="" /> SvelteKit</summary>
+
+`src/routes/+page.svelte`
+
+```svelte
+<script>
+  import MarkdownEditor from "@byuwur/md.edit/svelte";
+  import "@byuwur/md.edit/style.css";
+
+  let value = $state("# Example");
+</script>
+
+<MarkdownEditor bind:value />
+```
+
+</details>
+
+<details>
+<summary><img src="https://github.com/withastro.png?size=48" width="18" alt="" /> Astro</summary>
+
+`src/pages/index.astro`
+
+```astro
+---
+import "@byuwur/md.edit/style.css";
+---
+
+<by-md-edit></by-md-edit>
+<script>
+  import { defineElement } from "@byuwur/md.edit/element";
+  defineElement();
+  const element = document.querySelector("by-md-edit");
+  if (element) element.value = "# Example";
+</script>
+```
+
+</details>
+
+<details>
+<summary><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@9e5e637a1951c1e27dd06ca7076fb28ced4e8f77/logo/logo_48x48.png" width="18" alt="" /> Web Components</summary>
+
+`src/main.js`
+
+```javascript
+import { defineElement } from "@byuwur/md.edit/element";
+import "@byuwur/md.edit/style.css";
+
+defineElement();
+const element = document.createElement("by-md-edit");
+element.value = "# Example";
+document.body.append(element);
+```
+
+</details>
 
 ## Try it
 
