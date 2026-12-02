@@ -32,6 +32,41 @@ jobs:
             (inputs.browser || 'all') == 'all' && '["chromium","firefox","webkit"]'
             || format('["{0}"]', inputs.browser)
           ) }}
-    uses: ./.github/workflows/browser-check.yml
-    with:
-      browser: ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    container:
+      # Browser binaries are preinstalled and match the npm package.
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    timeout-minutes: 8
+    env:
+      HOME: /root
+      BROWSER_ENGINE: ${{ matrix.browser }}
+    defaults:
+      run:
+        working-directory: md.edit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: md.edit
+      - uses: actions/checkout@v4
+        with:
+          repository: byuwur/spa.js
+          ref: v20.18
+          path: spa.js
+      - uses: actions/checkout@v4
+        with:
+          repository: byuwur/code.view
+          ref: v2.5
+          path: code.view
+      - uses: actions/checkout@v4
+        with:
+          repository: byuwur/md.view
+          ref: v3.6
+          path: md.view
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked test tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run core browser checks
+        run: npm run test:core

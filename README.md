@@ -308,7 +308,7 @@ Use **Copy CSS** in the playground to export appearance settings. Set `--by-view
 
 ## Checks and releases
 
-Use Node.js 24 LTS and run these commands from the repository root. For playground checks, place sibling checkouts of `spa.js` at `@latest`, `code.view` at `@latest` and `md.view` at `@latest` next to this repository.
+Use Node.js 24 LTS and run these commands from the repository root. For playground checks, check out the companion repositories beside this repository using the tags in [the rendering workflow](.github/workflows/rendering.yml).
 
 ```sh
 npm ci
