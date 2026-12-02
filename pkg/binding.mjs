@@ -11,8 +11,7 @@ export function bindView(host, callbacks = {}) {
     if (value === undefined) value = previousOptions ? previousValue : defaultValue;
     const next = { ...options };
     const keys = Object.keys(next);
-    if (previousOptions && Object.is(value, previousValue) && keys.length === Object.keys(previousOptions).length &&
-        keys.every(key => Object.hasOwn(previousOptions, key) && Object.is(next[key], previousOptions[key]))) return;
+    if (previousOptions && Object.is(value, previousValue) && keys.length === Object.keys(previousOptions).length && keys.every((key) => Object.hasOwn(previousOptions, key) && Object.is(next[key], previousOptions[key]))) return;
 
     const current = ++revision;
     pending = true;
@@ -23,7 +22,7 @@ export function bindView(host, callbacks = {}) {
       if (!instance) {
         const { createInstance } = await import("./index.mjs");
         if (current !== revision) return;
-        instance = createInstance(host, value, next, markdown => {
+        instance = createInstance(host, value, next, (markdown) => {
           if (disposed) return;
           previousValue = markdown;
           // Typing takes ownership of the document while a URL is loading.
@@ -53,7 +52,9 @@ export function bindView(host, callbacks = {}) {
   }
 
   return {
-    get instance() { return instance; },
+    get instance() {
+      return instance;
+    },
     update,
     destroy() {
       if (disposed) return;

@@ -1,7 +1,7 @@
-import { defineComponent, h, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
-import { bindView } from "./binding.mjs";
 import type { ComponentPublicInstance, HTMLAttributes } from "vue";
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
 import type { Binding, Instance, Value, ViewProps } from "./binding.mjs";
+import { bindView } from "./binding.mjs";
 
 export type Props = ViewProps & { modelValue?: Value; "onUpdate:modelValue"?: (value: string) => void } & Omit<HTMLAttributes, keyof ViewProps | "innerHTML" | "textContent">;
 
@@ -16,11 +16,15 @@ const MDedit: ViewComponent = defineComponent({
     const revision = ref(0);
     let binding: Binding | undefined;
     let stop: (() => void) | undefined;
-    expose({ get instance() { return binding?.instance; } });
+    expose({
+      get instance() {
+        return binding?.instance;
+      }
+    });
     onMounted(() => {
       binding = bindView(host.value!, {
-        onReady: instance => emit("ready", instance),
-        onError: error => emit("error", error),
+        onReady: (instance) => emit("ready", instance),
+        onError: (error) => emit("error", error),
         onChange(markdown) {
           emit("update:modelValue", markdown);
           emit("change", markdown);

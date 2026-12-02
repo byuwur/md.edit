@@ -1,8 +1,8 @@
+import type { JSX } from "solid-js";
 import { createComponent, createEffect, createSignal, mergeProps, onCleanup, onMount, splitProps } from "solid-js";
 import { Dynamic } from "solid-js/web";
-import { bindView } from "./binding.mjs";
-import type { JSX } from "solid-js";
 import type { ViewProps } from "./binding.mjs";
+import { bindView } from "./binding.mjs";
 
 export type Props = ViewProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof ViewProps | "ref" | "children" | "innerHTML" | "textContent">;
 
