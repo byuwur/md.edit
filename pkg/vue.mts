@@ -1,0 +1,44 @@
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
+import { bindView } from "./binding.mjs";
+import type { ComponentPublicInstance, HTMLAttributes } from "vue";
+import type { Binding, Instance, Value, ViewProps } from "./binding.mjs";
+
+export type Props = ViewProps & { modelValue?: Value; "onUpdate:modelValue"?: (value: string) => void } & Omit<HTMLAttributes, keyof ViewProps | "innerHTML" | "textContent">;
+
+type ViewComponent = new () => ComponentPublicInstance<Props> & { readonly instance: Instance | undefined };
+
+const View: ViewComponent = defineComponent({
+  name: "ByMdEdit",
+  props: ["modelValue", "value", "defaultValue", "options"],
+  emits: ["ready", "error", "change", "update:modelValue"],
+  setup(props, { emit, expose }) {
+    const host = ref<HTMLDivElement>();
+    const revision = ref(0);
+    let binding: Binding | undefined;
+    let stop: (() => void) | undefined;
+    expose({ get instance() { return binding?.instance; } });
+    onMounted(() => {
+      binding = bindView(host.value!, {
+        onReady: instance => emit("ready", instance),
+        onError: error => emit("error", error),
+        onChange(markdown) {
+          emit("update:modelValue", markdown);
+          emit("change", markdown);
+          if (props.modelValue !== undefined || props.value !== undefined) revision.value++;
+        }
+      });
+      stop = watchEffect(() => {
+        revision.value;
+        const value = props.modelValue === undefined ? props.value : props.modelValue;
+        void binding?.update(value, props.options, props.defaultValue);
+      });
+    });
+    onBeforeUnmount(() => {
+      stop?.();
+      binding?.destroy();
+    });
+    return () => h("div", { ref: host });
+  }
+}) as unknown as ViewComponent;
+
+export default View;

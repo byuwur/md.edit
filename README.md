@@ -49,6 +49,25 @@ For an offline host, serve `md.edit.js`, `md.edit.css`, `md.js`, and `md.css` lo
 
 Allow the script and style origins in your CSP. Authorize inline initialization and custom theme CSS separately, or move them into local files. The controls use static HTML templates and do not support enforced Trusted Types. Font Awesome needs `font-src`, and Markdown images need their origins in `img-src`.
 
+### npm and frameworks
+
+Install with `npm install @byuwur/md.edit`. Import the base stylesheet once. Add `@byuwur/md.edit/themes.css` when using the optional palettes.
+
+```js
+import { createInstance } from "@byuwur/md.edit";
+import "@byuwur/md.edit/style.css";
+
+const view = createInstance(document.querySelector("#example"), "# Example");
+await view.ready;
+// Call view.update(value, options) for changes and view.destroy() on unmount.
+```
+
+The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library?s classic global.
+
+React, Vue, Svelte, Angular and Solid components are the default exports of `/react`, `/vue`, `/svelte`, `/angular` and `/solid`. Pass `value` and `options` on the component. Preact uses `/react` with `react` and `react-dom` aliased to `preact/compat`. For a Light DOM custom element, import `defineElement` from `/element`, call it in the browser and set the `value` property of `<by-md-edit>`.
+
+MD.view installs with the editor. React uses `value` and `onChange`, Vue supports `v-model`, Svelte supports `bind:value`, and Angular supports `FormControl`. Reflected user edits keep the active document. Changing an initialization-only setting or loading a new URL can recreate the native editor and reset undo history.
+
 ## Try it
 
 [Playground](https://mdedit.byuwur.co/)
