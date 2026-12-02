@@ -162,7 +162,7 @@ Destroying an editor commits any active composition before cleanup, so `onChange
 | `appearAnimation`  | `false`                                 | Fade the editor in on each mount when `animations` is enabled.                                                              |
 | `toolbar`          | `true`                                  | Show formatting tools; users can collapse them.                                                                             |
 | `toolbarToggle`    | `true`                                  | Show the Formatting button that opens or closes the toolbar.                                                                |
-| `credits`          | `true`                                  | Show sticky attribution inside the document at the upper right.                                                             |
+| `credits`          | `true`                                  | Show attribution beside the controls in the sticky toolbar.                                                                 |
 | `controlsCompact`  | `false`                                 | Hide button labels while retaining icons, tooltips, and accessible names.                                                   |
 | `syntaxSelect`     | `true`                                  | Show the editing-mode selector.                                                                                             |
 | `previewToggle`    | `true`                                  | Show the Preview button.                                                                                                    |

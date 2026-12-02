@@ -24,8 +24,11 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   await page.route("**/*", (route) => (route.request().url().endsWith("fontawesome.min.css") ? route.fulfill({ body: "", contentType: "text/css" }) : route.abort()));
   // ===== BROWSER FIXTURE =====
   await page.setContent(
-    /* HTML */ `<!doctype html><html lang="en"><meta charset="UTF-8" />
-      <div id="viewer"></div>`
+    /* HTML */ `<!doctype html>
+      <html lang="en">
+        <meta charset="UTF-8" />
+        <div id="viewer"></div>
+      </html>`
   );
   // Exercise the real published companion APIs, checked out beside the editor in CI.
   await page.addStyleTag({ path: path.join(__dirname, "../../md.view/md.css") });
@@ -52,7 +55,9 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       function pinned(top) {
         const controls = bar.getBoundingClientRect();
         const tools = toolbar.getBoundingClientRect();
-        return Math.abs(controls.top - top) <= 1 && Math.abs(tools.top - controls.bottom) <= 1 && Math.abs(credits.getBoundingClientRect().top - tools.bottom) <= 1;
+        const info = credits.getBoundingClientRect();
+        const toggle = bar.querySelector('[data-control="toolbar"]').getBoundingClientRect();
+        return Math.abs(controls.top - top) <= 1 && Math.abs(tools.top - controls.bottom) <= 1 && info.top < toggle.bottom && info.bottom > toggle.top && toggle.left - info.right >= parseFloat(getComputedStyle(bar).columnGap) - 1;
       }
 
       window.scrollTo(0, 240);
@@ -64,12 +69,16 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       const top = host.getBoundingClientRect().top + host.clientTop;
       const embedPinned = host.scrollTop > 0 && pinned(top);
       editor.setToolbar(false);
-      const collapsed = toolbar.hidden && Math.abs(credits.getBoundingClientRect().top - bar.getBoundingClientRect().bottom) <= 1;
+      const collapsed = toolbar.hidden && Math.abs(host.querySelector(".byEDheader").getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom) <= 1;
+      editor.setControls({ toolbarToggle: false, syntaxSelect: false, paletteSelect: false, previewToggle: false, themeToggle: false, fontSizeControls: false });
+      const creditsOnly = credits.getBoundingClientRect().height > 0;
+      editor.setControls({ credits: false });
+      const emptyBarHidden = bar.hidden;
       editor.destroy();
       host.remove();
-      return { pagePinned, embedPinned, collapsed };
+      return { pagePinned, embedPinned, collapsed, creditsOnly, emptyBarHidden };
     });
-    assert.deepEqual(result, { pagePinned: true, embedPinned: true, collapsed: true });
+    assert.deepEqual(result, { pagePinned: true, embedPinned: true, collapsed: true, creditsOnly: true, emptyBarHidden: true });
   });
 
   await t.test("live motion settings and preview theme follow the editor", async () => {

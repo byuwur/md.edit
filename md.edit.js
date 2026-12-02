@@ -1255,6 +1255,7 @@
       parent.appendChild(result);
       return result;
     };
+    bar.appendChild(info);
     const toggle = button("formatting", "sliders", () => api.setToolbar(toolbar.hidden), bar);
     toggle.dataset.control = "toolbar";
     const picker = node("select", "byEDselect");
@@ -1353,7 +1354,7 @@
     }
     const toolbars = node("div", "byEDtoolbars");
     toolbars.append(bar, toolbar);
-    header.append(toolbars, info);
+    header.appendChild(toolbars);
     documentArea.append(surface, raw, preview);
     body.append(header, documentArea, status);
     element.append(body);
@@ -3393,7 +3394,7 @@
         if (palettePicker.hidden) palettePicker.remove();
         else if (palettePicker.parentNode !== controls) controls.prepend(palettePicker);
         controls.hidden = palettePicker.hidden && previewButton.hidden && themeButton.hidden && sizes.hidden;
-        bar.hidden = toggle.hidden && picker.hidden && controls.hidden;
+        bar.hidden = info.hidden && toggle.hidden && picker.hidden && controls.hidden;
       },
       // Render the actual MD viewer on demand; returning to editing restores its saved selection.
       setPreview(visible) {
