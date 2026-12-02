@@ -6,7 +6,7 @@ import type { ViewProps } from "./binding.mjs";
 
 export type Props = ViewProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, keyof ViewProps | "ref" | "children" | "innerHTML" | "textContent">;
 
-export default function View(props: Props): JSX.Element {
+export default function MDedit(props: Props): JSX.Element {
   const [local, attributes] = splitProps(props, ["value", "defaultValue", "options", "onReady", "onError", "onChange"]);
   const [revision, reconcile] = createSignal(0);
   let host!: HTMLDivElement;

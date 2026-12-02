@@ -6,13 +6,13 @@ import { bindView } from "./binding.mjs";
 import type { Instance, Options, Value } from "./binding.mjs";
 
 @Component({
-  selector: "by-md-edit",
+  selector: "MDedit, by-md-edit",
   standalone: true,
   template: "",
   host: { "(focusout)": "onFocusOut($event)", "[inert]": "disabled", "[attr.aria-disabled]": "disabled || null" },
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ViewComponent), multi: true }]
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => MDedit), multi: true }]
 })
-export class ViewComponent implements OnChanges, OnDestroy, ControlValueAccessor {
+export class MDedit implements OnChanges, OnDestroy, ControlValueAccessor {
   @Input() value?: Value;
   @Input() options?: Options;
   @Input() defaultValue?: Value;
@@ -57,4 +57,5 @@ export class ViewComponent implements OnChanges, OnDestroy, ControlValueAccessor
   ngOnDestroy(): void { this.binding?.destroy(); }
 }
 
-export default ViewComponent;
+export { MDedit as ViewComponent };
+export default MDedit;

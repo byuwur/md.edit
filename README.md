@@ -88,12 +88,12 @@ await view.ready;
 
 ```jsx
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }
 ```
 
@@ -108,14 +108,14 @@ export default function App() {
 import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { bootstrapApplication } from "@angular/platform-browser";
-import MarkdownEditor from "@byuwur/md.edit/angular";
+import MDedit from "@byuwur/md.edit/angular";
 import "@byuwur/md.edit/style.css";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [FormsModule, MarkdownEditor],
-  template: '<by-md-edit [(ngModel)]="value" />'
+  imports: [FormsModule, MDedit],
+  template: '<MDedit [(ngModel)]="value" />'
 })
 class App {
   value = "# Example";
@@ -134,14 +134,14 @@ bootstrapApplication(App).catch(console.error);
 ```vue
 <script setup>
 import { ref } from "vue";
-import MarkdownEditor from "@byuwur/md.edit/vue";
+import MDedit from "@byuwur/md.edit/vue";
 import "@byuwur/md.edit/style.css";
 
 const value = ref("# Example");
 </script>
 
 <template>
-  <MarkdownEditor v-model="value" />
+  <MDedit v-model="value" />
 </template>
 ```
 
@@ -154,13 +154,13 @@ const value = ref("# Example");
 
 ```svelte
 <script>
-  import MarkdownEditor from "@byuwur/md.edit/svelte";
+  import MDedit from "@byuwur/md.edit/svelte";
   import "@byuwur/md.edit/style.css";
 
   let value = $state("# Example");
 </script>
 
-<MarkdownEditor bind:value />
+<MDedit bind:value />
 ```
 
 </details>
@@ -172,12 +172,12 @@ const value = ref("# Example");
 
 ```jsx
 import { createSignal } from "solid-js";
-import MarkdownEditor from "@byuwur/md.edit/solid";
+import MDedit from "@byuwur/md.edit/solid";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = createSignal("# Example");
-  return <MarkdownEditor value={value()} onChange={setValue} />;
+  return <MDedit value={value()} onChange={setValue} />;
 }
 ```
 
@@ -192,12 +192,12 @@ Use a Preact project with `@preact/preset-vite`, which aliases React to `preact/
 
 ```jsx
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }
 
 export default App;
@@ -214,12 +214,12 @@ export default App;
 "use client";
 
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }
 ```
 
@@ -233,14 +233,14 @@ export default function App() {
 ```vue
 <script setup>
 import { ref } from "vue";
-import MarkdownEditor from "@byuwur/md.edit/vue";
+import MDedit from "@byuwur/md.edit/vue";
 import "@byuwur/md.edit/style.css";
 
 const value = ref("# Example");
 </script>
 
 <template>
-  <MarkdownEditor v-model="value" />
+  <MDedit v-model="value" />
 </template>
 ```
 
@@ -253,13 +253,13 @@ const value = ref("# Example");
 
 ```svelte
 <script>
-  import MarkdownEditor from "@byuwur/md.edit/svelte";
+  import MDedit from "@byuwur/md.edit/svelte";
   import "@byuwur/md.edit/style.css";
 
   let value = $state("# Example");
 </script>
 
-<MarkdownEditor bind:value />
+<MDedit bind:value />
 ```
 
 </details>
@@ -271,15 +271,14 @@ const value = ref("# Example");
 
 ```astro
 ---
+import { MDedit } from "@byuwur/md.edit/element";
 import "@byuwur/md.edit/style.css";
 ---
 
-<by-md-edit></by-md-edit>
+<MDedit value={"# Example"} />
 <script>
   import { defineElement } from "@byuwur/md.edit/element";
   defineElement();
-  const element = document.querySelector("by-md-edit");
-  if (element) element.value = "# Example";
 </script>
 ```
 
@@ -288,14 +287,16 @@ import "@byuwur/md.edit/style.css";
 <details>
 <summary><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@9e5e637a1951c1e27dd06ca7076fb28ced4e8f77/logo/logo_48x48.png" width="18" alt="" /> Web Components</summary>
 
+The native HTML tag is `<by-md-edit>`. `defineElement()` registers it and returns its constructor.
+
 `src/main.js`
 
 ```javascript
 import { defineElement } from "@byuwur/md.edit/element";
 import "@byuwur/md.edit/style.css";
 
-defineElement();
-const element = document.createElement("by-md-edit");
+const MDedit = defineElement();
+const element = new MDedit();
 element.value = "# Example";
 document.body.append(element);
 ```

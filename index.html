@@ -357,29 +357,29 @@ await view.ready;
 import { defineElement } from "@byuwur/md.edit/element";
 import "@byuwur/md.edit/style.css";
 
-defineElement();
-const element = document.createElement("by-md-edit");
+const MDedit = defineElement();
+const element = new MDedit();
 element.value = "# Example";
 document.body.append(element);</textarea
             >
             <textarea id="example-react" data-language="jsx">
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }</textarea
             >
             <textarea id="example-preact" data-language="jsx">
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }
 
 export default App;</textarea
@@ -387,38 +387,38 @@ export default App;</textarea
             <textarea id="example-vue" data-language="html">
 &lt;script setup>
 import { ref } from "vue";
-import MarkdownEditor from "@byuwur/md.edit/vue";
+import MDedit from "@byuwur/md.edit/vue";
 import "@byuwur/md.edit/style.css";
 
 const value = ref("# Example");
 &lt;/script>
 
 <template>
-  <MarkdownEditor v-model="value" />
+  <MDedit v-model="value" />
 </template></textarea
             >
             <textarea id="example-svelte" data-language="html">
 &lt;script>
-  import MarkdownEditor from "@byuwur/md.edit/svelte";
+  import MDedit from "@byuwur/md.edit/svelte";
   import "@byuwur/md.edit/style.css";
 
   let value = $state("# Example");
 &lt;/script>
 
-<MarkdownEditor bind:value /></textarea
+<MDedit bind:value /></textarea
             >
             <textarea id="example-angular" data-language="typescript">
 import { Component } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { bootstrapApplication } from "@angular/platform-browser";
-import MarkdownEditor from "@byuwur/md.edit/angular";
+import MDedit from "@byuwur/md.edit/angular";
 import "@byuwur/md.edit/style.css";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [FormsModule, MarkdownEditor],
-  template: '<by-md-edit [(ngModel)]="value" />'
+  imports: [FormsModule, MDedit],
+  template: '<MDedit [(ngModel)]="value" />'
 })
 class App {
   value = "# Example";
@@ -428,37 +428,36 @@ bootstrapApplication(App).catch(console.error);</textarea
             >
             <textarea id="example-solid" data-language="jsx">
 import { createSignal } from "solid-js";
-import MarkdownEditor from "@byuwur/md.edit/solid";
+import MDedit from "@byuwur/md.edit/solid";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = createSignal("# Example");
-  return <MarkdownEditor value={value()} onChange={setValue} />;
+  return <MDedit value={value()} onChange={setValue} />;
 }</textarea
             >
             <textarea id="example-next" data-language="jsx">
 "use client";
 
 import React, { useState } from "react";
-import MarkdownEditor from "@byuwur/md.edit/react";
+import MDedit from "@byuwur/md.edit/react";
 import "@byuwur/md.edit/style.css";
 
 export default function App() {
   const [value, setValue] = useState("# Example");
-  return <MarkdownEditor value={value} onChange={setValue} />;
+  return <MDedit value={value} onChange={setValue} />;
 }</textarea
             >
             <textarea id="example-astro" data-language="html">
 ---
+import { MDedit } from "@byuwur/md.edit/element";
 import "@byuwur/md.edit/style.css";
 ---
 
-<by-md-edit></by-md-edit>
+<MDedit value={"# Example"} />
 &lt;script>
   import { defineElement } from "@byuwur/md.edit/element";
   defineElement();
-  const element = document.querySelector("by-md-edit");
-  if (element) element.value = "# Example";
 &lt;/script></textarea
             >
           </template>

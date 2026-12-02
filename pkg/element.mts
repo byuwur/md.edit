@@ -15,11 +15,13 @@ export interface ViewElement extends HTMLElement {
   addEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void;
 }
 
+export const MDedit = "by-md-edit";
+
 declare global {
-  interface HTMLElementTagNameMap { "by-md-edit": ViewElement; }
+  interface HTMLElementTagNameMap { [MDedit]: ViewElement; }
 }
 
-export function defineElement(tagName = "by-md-edit"): new () => ViewElement {
+export function defineElement(tagName: string = MDedit): new () => ViewElement {
   const registry = globalThis.customElements;
   if (!registry) throw new Error("Call defineElement() in a browser with Custom Elements support.");
   const installed = registry.get(tagName);

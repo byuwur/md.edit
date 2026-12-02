@@ -7,8 +7,8 @@ export type Props = ViewProps & { modelValue?: Value; "onUpdate:modelValue"?: (v
 
 type ViewComponent = new () => ComponentPublicInstance<Props> & { readonly instance: Instance | undefined };
 
-const View: ViewComponent = defineComponent({
-  name: "ByMdEdit",
+const MDedit: ViewComponent = defineComponent({
+  name: "MDedit",
   props: ["modelValue", "value", "defaultValue", "options"],
   emits: ["ready", "error", "change", "update:modelValue"],
   setup(props, { emit, expose }) {
@@ -41,4 +41,4 @@ const View: ViewComponent = defineComponent({
   }
 }) as unknown as ViewComponent;
 
-export default View;
+export default MDedit;
