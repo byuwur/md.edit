@@ -1421,12 +1421,12 @@
       return result;
     };
     // Find the physical line owning a source offset without scanning the entire document.
-    const lineAt = (offset) => {
+    const lineAt = (offset, records = lines) => {
       let low = 0,
-        high = lines.length - 1;
+        high = records.length - 1;
       while (low < high) {
         const middle = Math.ceil((low + high) / 2);
-        if (lines[middle].from <= offset) low = middle;
+        if (records[middle].from <= offset) low = middle;
         else high = middle - 1;
       }
       return low;
@@ -1503,8 +1503,15 @@
       if (target.nodeType === Node.ELEMENT_NODE) {
         const line = lineMap.get(target);
         if (syntax === "no-code" && line?.meta.type === "source") return line.from + (offset ? line.text.length : 0);
-        const point = offset < target.childNodes.length ? firstPoint(target.childNodes[offset], false) : firstPoint(target, true);
-        if (point !== null) return point;
+        // Element boundaries can sit beside hidden markers. Look for a mapped point inside this element.
+        for (let i = offset; i < target.childNodes.length; i++) {
+          const point = firstPoint(target.childNodes[i], false);
+          if (point !== null) return point;
+        }
+        for (let i = offset - 1; i >= 0; i--) {
+          const point = firstPoint(target.childNodes[i], true);
+          if (point !== null) return point;
+        }
         // Empty visible bodies still own a caret after their hidden heading/list prefix.
         const record = lineMap.get(target.closest(".byEDline"));
         if (record && record.meta.bodyFrom === record.meta.bodyTo) return record.from + record.meta.bodyFrom;
@@ -1549,6 +1556,10 @@
       return { record, column, cell: record.view.cells[column] };
     };
     const activate = (record) => {
+      if (selectedImage && document.activeElement === surface) {
+        const { record: owner, token } = imageMap.get(selectedImage);
+        if (Math.min(position.anchor, position.focus) < owner.from + token.from || Math.max(position.anchor, position.focus) > owner.from + token.to) hideContextToolbar();
+      }
       if (!record?.meta.cells && selectedTable) hideContextToolbar();
       if (active === record) return;
       const previous = active?.group?.kind === "fence" ? active.group.node : null;
@@ -1578,19 +1589,21 @@
         return;
       }
       const point = (offset) => {
-        let index = lineAt(offset),
-          record = lines[index];
-        // Hidden fences and table separators cannot own a visible caret in No-code mode.
-        if (syntax === "no-code" && ["fenceOpen", "fenceClose", "tableDelimiter"].includes(record.meta.type)) {
-          const step = record.meta.type === "fenceClose" ? -1 : 1;
-          while (lines[index + step] && ["fenceOpen", "fenceClose", "tableDelimiter"].includes(lines[index].meta.type)) index += step;
-          record = lines[index];
+        const index = lineAt(offset);
+        let record = lines[index];
+        if (syntax === "no-code") {
+          // Hidden delimiters project into their own block, even when it has no body rows yet.
+          if (record.meta.type === "fenceOpen" && lines[index + 1]?.group === record.group) record = lines[index + 1];
+          else if (record.meta.type === "fenceClose" && lines[index - 1]?.meta.type === "code") record = lines[index - 1];
+          else if (record.meta.type === "tableDelimiter") record = lines[index + 1]?.group === record.group ? lines[index + 1] : lines[index - 1];
         }
         const relative = Math.max(0, Math.min(record.text.length, offset - record.from));
         const points = syntax === "no-code" ? record.points.filter((item) => !item.node.parentElement.closest(".byEDsyntax,.byEDescape,.byEDhardBreak,.byEDunsupportedSource")) : record.points;
         // Empty cells share a boundary with syntax text; their visible body must own the caret.
         const emptyCell = record.meta.cells && points.find((item) => item.from === relative && item.to === relative && item.node.parentElement.closest(".byEDcell"));
-        const found = emptyCell || points.find((item) => item.from <= relative && item.to >= relative) || (relative <= (points[0]?.from ?? 0) ? points[0] : points.at(-1));
+        const right = points.findIndex((item) => item.to >= relative);
+        const next = points[right], previous = points[right - 1];
+        const found = emptyCell || (next && previous && next.from - relative > relative - previous.to ? previous : next) || points.at(-1);
         return found ? [found.node, Math.max(0, Math.min(found.node.length, relative - found.from))] : [record.view, relative ? record.view.childNodes.length : 0];
       };
       if (focus && document.activeElement !== surface) surface.focus({ preventScroll: true });
@@ -2041,8 +2054,9 @@
         mappedText(view, record, bodyTo, meta.bodyTo, "byEDhardBreak");
         mappedText(view, record, meta.bodyTo, record.text.length, "byEDsyntax");
       }
-      if (!record.points.length || (meta.bodyFrom === meta.bodyTo && !meta.cells && record.points.every((item) => item.node.parentElement.closest(".byEDsyntax")))) {
-        const offset = meta.bodyFrom || 0;
+      // Empty fences expose this caret in No-code without adding a line to the Markdown.
+      if (!record.points.length || (syntax === "no-code" && type.startsWith("fence")) || (meta.bodyFrom === meta.bodyTo && !meta.cells && record.points.every((item) => item.node.parentElement.closest(".byEDsyntax")))) {
+        const offset = type === "fenceOpen" ? record.text.length : meta.bodyFrom || 0;
         const empty = document.createTextNode("");
         textMap.set(empty, { record, from: offset, to: offset });
         record.points.push({ node: empty, from: offset, to: offset });
@@ -2278,17 +2292,19 @@
     const acceptNativeText = (edit) => {
       const { record, point, from, to, inserted } = edit,
         delta = inserted.length - (to - from),
-        local = from - record.from;
+        local = from - record.from,
+        pointEnd = point.to;
       record.text = record.text.slice(0, local) + inserted + record.text.slice(to - record.from);
       for (const item of record.points) {
         if (item.node === point.node) item.to += delta;
-        else if (item.from >= local) {
+        else if (item.from >= pointEnd) {
           item.from += delta;
           item.to += delta;
         }
         textMap.set(item.node, { record, from: item.from, to: item.to });
       }
-      for (const token of record.formats) for (const key of ["from", "to", "bodyFrom", "bodyTo"]) if (token[key] > local || (token[key] === local && (key === "to" || key === "bodyTo"))) token[key] += delta;
+      // Boundaries after the edited text node move together, including an image's size comment.
+      for (const token of record.formats) for (const key of ["from", "to", "bodyFrom", "bodyTo", "sizeFrom"]) if (token[key] >= pointEnd) token[key] += delta;
       const index = lineAt(from);
       for (let i = index + 1; i < lines.length; i++) lines[i].from += delta;
       record.meta = edit.meta;
@@ -2313,14 +2329,10 @@
         }
       }
       // Text edits stay inside visible structure; explicit commands and undo can change that structure.
-      if (syntax === "no-code" && remember && (type.startsWith("insert") || type.startsWith("delete") || ["paste", "cut", "composition"].includes(type)) && !(from === 0 && to === source.length && from < to)) {
+      if (syntax === "no-code" && remember && (type.startsWith("insert") || type.startsWith("delete") || ["paste", "cut", "composition", "native"].includes(type)) && !(from === 0 && to === source.length && from < to)) {
         const first = lineAt(from),
           last = lineAt(to),
           record = lines[first];
-        if (record.meta.type === "source") {
-          announce("readOnlyBlock");
-          return false;
-        }
         if (record.meta.cells && (first !== last || !record.meta.cells.some((cell) => from >= record.from + cell.from && to <= record.from + cell.to))) {
           // A native text node can include newly typed spaces that the Markdown parser trims.
           const startPoint = first === last ? record.points.find((point) => from >= record.from + point.from && from <= record.from + point.to && point.node.parentElement.closest(".byEDcell")) : null;
@@ -2331,6 +2343,14 @@
           }
         }
         for (let index = first; index <= last; index++) {
+          if (lines[index].meta.type === "source") {
+            announce("readOnlyBlock");
+            return false;
+          }
+          if (first !== last && lines[index].group.kind === "table") {
+            announce("oneTableCell");
+            return false;
+          }
           if (!["fenceOpen", "fenceClose"].includes(lines[index].meta.type)) continue;
           const opening = record.meta.type === "fenceOpen" ? record : lines[first - 1];
           const closing = record.meta.type === "fenceClose" ? record : lines[first + 1];
@@ -2339,6 +2359,12 @@
             from = to = closing.from;
             next = { anchor: from + inserted.length, focus: from + inserted.length };
             inserted += opening.eol || eol;
+            break;
+          }
+          if (from === to && inserted && record.meta.type === "fenceOpen" && record.group.count === 1) {
+            from = to = record.from + record.text.length;
+            inserted = eol + inserted;
+            next = { anchor: from + inserted.length, focus: from + inserted.length };
             break;
           }
           announce("hiddenFences");
@@ -2439,7 +2465,7 @@
     };
     // Reconcile native input through the source transaction; HTML is never converted back into Markdown.
     const acceptNativeInput = () => {
-      if (composing || !alive || previewing) return;
+      if (composing || !alive) return;
       if (nativeEdit) {
         const edit = nativeEdit;
         nativeEdit = null;
@@ -2453,10 +2479,16 @@
         edit.meta = meta;
         edit.stable = edit.point.node.isConnected && edit.record.view.textContent === expected && meta.type === edit.record.meta.type && meta.bodyFrom === edit.record.meta.bodyFrom;
         const offset = edit.from + edit.inserted.length;
-        change(edit.from, edit.to, edit.inserted, { anchor: offset, focus: offset }, edit.type, true, edit);
+        if (!change(edit.from, edit.to, edit.inserted, { anchor: offset, focus: offset }, edit.type, true, edit)) {
+          renderLine(edit.record);
+          restore(edit.before);
+        }
         return;
       }
-      const record = lines[lineAt(position.focus)];
+      const focus = document.getSelection()?.focusNode;
+      const record = lineMap.get((focus?.nodeType === Node.ELEMENT_NODE ? focus : focus?.parentElement)?.closest(".byEDline"));
+      // A read-only fragment contains both the hidden Markdown and its rendered text.
+      if (syntax === "no-code" && record?.meta.type === "source") return;
       const before = syntax === "source" ? source.replace(/\r\n?/g, "\n") : record?.text;
       const value = syntax === "source" ? raw.value : record?.view.textContent;
       if (value === undefined || value === before) return;
@@ -2901,7 +2933,7 @@
         token;
       // Walk outward through nested formats before crossing their hidden delimiters.
       while ((token = record.formats.find((item) => (backward ? edge === record.from + item.bodyFrom || edge === record.from + item.to : edge === record.from + item.bodyTo || edge === record.from + item.from)))) {
-        const next = record.from + (backward ? (edge === record.from + token.to ? token.bodyTo : token.from) : token.to);
+        const next = record.from + (backward ? (edge === record.from + token.to ? token.bodyTo : token.from) : (edge === record.from + token.from ? token.bodyFrom : token.to));
         if (next === edge) break;
         edge = next;
       }
@@ -2946,7 +2978,7 @@
       const targetRange = syntax !== "source" && event.getTargetRanges?.()[0];
       // Native word edits are safe only when the browser range agrees with the source caret.
       let nativeRangeMatches = true;
-      if (targetRange && !(from === 0 && to === source.length)) {
+      if (targetRange && from === to) {
         let start = offsetOf(targetRange.startContainer, targetRange.startOffset),
           end = offsetOf(targetRange.endContainer, targetRange.endOffset);
         if (start !== null && end !== null) {
@@ -3079,26 +3111,35 @@
         change(from, to, inserted, null, type);
       } else if (type.startsWith("format") || type.startsWith("insert")) event.preventDefault();
     };
-    listen(surface, "beforeinput", beforeInput);
-    listen(raw, "beforeinput", beforeInput);
     listen(surface, "change", (event) => {
-      if (!event.target.matches(".byEDtask")) return;
+      if (previewing || syntax === "source" || !event.target.matches(".byEDtask")) return;
       const record = lineMap.get(event.target.closest(".byEDline"));
       const focused = document.activeElement === event.target;
       change(record.from + record.meta.checkFrom, record.from + record.meta.checkFrom + 1, event.target.checked ? "x" : " ", position, "checklist");
       if (focused) record.view.querySelector(".byEDtask")?.focus();
     });
     for (const target of [surface, raw]) {
-      listen(target, "input", acceptNativeInput);
-      listen(target, "compositionstart", () => {
+      // Controls own their keyboard, clipboard and input events. Only editable text reaches the source caret.
+      const listenToText = (type, handler) => listen(target, type, (event) => {
+        if (previewing || target !== (syntax === "source" ? raw : surface)) return;
+        // WebKit can send formatBold to the editing host while a checkbox owns keyboard focus.
+        const focused = document.activeElement;
+        if (target === surface && surface.contains(focused) && !focused.isContentEditable) {
+          if (type === "beforeinput") event.preventDefault();
+          return;
+        }
+        if (event.target === target || event.target.isContentEditable) handler(event);
+      });
+      listenToText("beforeinput", beforeInput);
+      listenToText("input", acceptNativeInput);
+      listenToText("compositionstart", () => {
         sourceRequest?.abort();
         position = selection();
         const record = lines[lineAt(position.focus)];
         composing = syntax === "source" ? { value: raw.value, from: 0, before: { ...position } } : { record, value: record.text, from: record.from, before: { ...position } };
       });
-      listen(target, "compositionend", finishComposition);
-      listen(target, "paste", (event) => {
-        if (previewing) return;
+      listenToText("compositionend", finishComposition);
+      listenToText("paste", (event) => {
         event.preventDefault();
         finishComposition();
         position = selection();
@@ -3120,7 +3161,7 @@
           );
         } else change(from, to, text, null, "paste");
       });
-      listen(target, "copy", (event) => {
+      listenToText("copy", (event) => {
         position = selection();
         const from = Math.min(position.anchor, position.focus),
           to = Math.max(position.anchor, position.focus);
@@ -3128,7 +3169,7 @@
         event.preventDefault();
         event.clipboardData.setData("text/plain", source.slice(from, to));
       });
-      listen(target, "cut", (event) => {
+      listenToText("cut", (event) => {
         position = selection();
         const from = Math.min(position.anchor, position.focus),
           to = Math.max(position.anchor, position.focus);
@@ -3141,7 +3182,7 @@
         event.preventDefault();
         announce("pasteText");
       });
-      listen(target, "keydown", (event) => {
+      listenToText("keydown", (event) => {
         if (event.isComposing || composing) return;
         if (target === surface && event.altKey && event.key === "F10") {
           position = selection();

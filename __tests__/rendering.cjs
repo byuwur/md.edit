@@ -44,6 +44,82 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   });
 
   // ===== RENDERING BEHAVIOR =====
+  await t.test("toggling a No-code task preserves nested task text and creates one edit per toggle", async () => {
+    const source = ["- [x] Draft the guide.", "  - [x] Check the examples.", "  - [ ] Review the image captions.", "- [ ] Publish the guide."].join("\r\n");
+    const unchecked = source.replace("[x]", "[ ]");
+    await page.evaluate((source) => {
+      window.changes = [];
+      window.editor = byMDeditor(root, source, { syntax: "no-code", onChange: (value) => changes.push(value) });
+      editor.setSelection(source.indexOf("Check the examples."));
+    }, source);
+    const task = page.locator(".byEDtask").first();
+    await task.click();
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), unchecked);
+    await task.press("Space");
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+    assert.deepEqual(await page.evaluate(() => changes), [unchecked, source]);
+    await page.evaluate(() => editor.command("undo"));
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), unchecked);
+    await page.evaluate(() => editor.command("redo"));
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+
+    // A native input notification without a text mutation must also leave the read-only row intact.
+    await page.evaluate(() => {
+      editor.setSelection(editor.getMarkdown().indexOf("Check the examples."));
+      root.querySelector(".byEDsurface").dispatchEvent(new Event("input", { bubbles: true }));
+      editor.setPreview(true);
+    });
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+    assert.equal(await page.locator(".byEDpreview").getByText("Check the examples.", { exact: true }).count(), 1);
+  });
+
+  await t.test("typing replaces only the selected occurrence in every editing mode", async () => {
+    const rows = ["# same", "> same", "- same", "1. same", "- [x] same", "**outer __same__ tail** and *same*", "~~same~~ and `same`", "[same](url)", "", "| A | B |", "| --- | --- |", "| same | same |", "", "~~~js", "same", "~~~", "", "same"];
+    const source = rows.join("\r\n");
+    for (const syntax of ["no-code", "clean", "assisted", "source"]) {
+      await page.evaluate(({ source, syntax }) => {
+        window.editor = byMDeditor(root, source, { syntax, animations: false });
+      }, { source, syntax });
+      for (const { index } of source.matchAll(/same/g)) {
+        await page.evaluate((start) => editor.setSelection(start + 3, start + 1), index);
+        await page.keyboard.insertText("X");
+        const expected = source.slice(0, index + 1) + "X" + source.slice(index + 3);
+        assert.equal(await page.evaluate(() => editor.getMarkdown()), expected, syntax + " at " + index);
+        await page.evaluate(() => editor.command("undo"));
+        assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+      }
+    }
+  });
+
+  await t.test("controls and hidden No-code boundaries keep edits in their owning block", async () => {
+    const source = ["before **one** gap **two** end", "- [ ] task", "  - [ ] nested", "~~~js", "~~~", "after"].join("\r\n");
+    for (const syntax of ["no-code", "clean", "assisted"]) {
+      await page.evaluate(({ source, syntax }) => {
+        window.editor = byMDeditor(root, source, { syntax, animations: false });
+        editor.setSelection(source.indexOf("one") + 1);
+      }, { source, syntax });
+      const task = page.locator(".byEDtask").first();
+      await task.press("Control+b");
+      assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+      await task.press("Space");
+      assert.equal(await page.evaluate(() => editor.getMarkdown()), source.replace("[ ] task", "[x] task"));
+    }
+    await page.evaluate((source) => {
+      editor.setSyntaxMode("no-code");
+      editor.setMarkdown(source);
+      editor.setSelection(source.indexOf("**one") + 1);
+    }, source);
+    assert.equal(await page.evaluate(() => editor.getSelection().focus), source.indexOf("one"));
+    await page.evaluate((source) => editor.setSelection(3, source.indexOf("after") + 2), source);
+    await page.keyboard.insertText("X");
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+    await page.locator('.byEDgroup-fence [data-type="fenceClose"]').click();
+    await page.keyboard.insertText("X");
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source.replace("~~~js\r\n", "~~~js\r\nX\r\n"));
+    await page.evaluate(() => editor.command("undo"));
+    assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+  });
+
   await t.test("both toolbar rows stay together when the page or editor scrolls", async () => {
     const result = await page.evaluate(() => {
       const host = document.createElement("div");
