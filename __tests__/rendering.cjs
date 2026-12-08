@@ -91,6 +91,110 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     }
   });
 
+  await t.test("inline styles toggle empty pairs, selected text and the caret in every mode", async () => {
+    for (const syntax of ["source", "assisted", "clean", "no-code"]) {
+      for (const [name, marker] of [["bold", "**"], ["italic", "*"], ["strikethrough", "~~"]]) {
+        const button = page.locator('[data-command="' + name + '"]');
+        for (const [source, at] of [["", 0], ["alpha beta", 6]]) {
+          await page.evaluate(({ source, syntax, at }) => {
+            window.editor = byMDeditor(root, source, { syntax, animations: false });
+            editor.setSelection(at);
+          }, { source, syntax, at });
+          const paired = source.slice(0, at) + marker.repeat(2) + source.slice(at);
+          const message = [syntax, name, source].join(" ");
+          await button.click();
+          assert.deepEqual(await page.evaluate(() => [editor.getMarkdown(), editor.getSelection()]), [paired, { anchor: at + marker.length, focus: at + marker.length }], message);
+          await page.waitForFunction((name) => root.querySelector('[data-command="' + name + '"]').getAttribute("aria-pressed") === "true", name);
+          await button.click();
+          assert.deepEqual(await page.evaluate(() => [editor.getMarkdown(), editor.getSelection()]), [source, { anchor: at, focus: at }], message);
+          await page.evaluate(() => editor.command("undo"));
+          assert.equal(await page.evaluate(() => editor.getMarkdown()), paired);
+          await page.keyboard.insertText("Hi");
+          assert.equal(await page.evaluate(() => editor.getMarkdown()), source.slice(0, at) + marker + "Hi" + marker + source.slice(at), message);
+        }
+        const test = await page.evaluate(({ syntax, marker, name }) => {
+          const editor = byMDeditor(root, "one word", { syntax, animations: false });
+          editor.setSelection(8, 4);
+          editor.command(name);
+          const formatted = editor.getMarkdown();
+          editor.command(name);
+          const plain = editor.getMarkdown(), direction = editor.getSelection();
+          editor.setMarkdown("left " + marker + "word" + marker + " right");
+          editor.setSelection(5 + marker.length + 2);
+          editor.command(name);
+          const caret = editor.getMarkdown();
+          editor.setMarkdown("left " + marker.repeat(2) + " right");
+          editor.setSelection(5 + marker.length);
+          editor.command(name);
+          return [formatted, plain, direction, caret, editor.getMarkdown()];
+        }, { syntax, marker, name });
+        assert.deepEqual(test, ["one " + marker + "word" + marker, "one word", {anchor: 8, focus: 4}, "left word right", "left  right"], syntax + " " + name);
+      }
+    }
+  });
+
+  await t.test("partial style selections retain neighboring text and nested emphasis", async () => {
+    for (const syntax of ["source", "clean", "assisted", "no-code"]) {
+      const rows = await page.evaluate((syntax) => {
+        const editor = byMDeditor(root, "", { syntax, animations: false });
+        return [
+          ["**cat dog**", "dog", "bold"], ["*word*", "or", "italic"], ["~~word~~", "or", "strikethrough"],
+          ["**one _two_ three**", "wo", "bold"], ["**outer __inner__ tail**", "nn", "bold"]
+        ].map(([source, part, name]) => {
+          editor.setMarkdown(source);
+          const start = source.indexOf(part);
+          editor.setSelection(start + part.length, start);
+          editor.command(name);
+          const value = editor.getMarkdown();
+          if (source === "*word*" || source === "~~word~~") {
+            editor.command(name);
+            if (editor.getMarkdown() !== source) throw new Error("Adjacent styles did not rejoin: " + editor.getMarkdown());
+            editor.command("undo");
+          }
+          editor.command("undo");
+          return [value, editor.getMarkdown() === source];
+        });
+      }, syntax);
+      assert.deepEqual(rows, [["**cat** dog", true], ["*w*or*d*", true], ["~~w~~or~~d~~", true],
+        ["**one _t_**_wo_ **three**", true], ["**outer inner tail**", true]], syntax);
+    }
+  });
+
+  await t.test("formatting and resizing commands use the current nested span, image, cell or paragraph", async () => {
+    const source = ["prefix **outer __inner__ tail** and **inner**", "![A](a)<!-- bymd:size=small --> ![A](b)<!-- bymd:size=small -->", "", "| A | B |", "| --- | --- |", "| same | same |", "", "first", "second"].join("\r\n");
+    for (const syntax of ["no-code", "clean", "assisted", "source"]) {
+      await page.evaluate(({ source, syntax }) => {
+        window.editor = byMDeditor(root, source, { syntax, animations: false });
+        editor.setSelection(source.indexOf("inner") + 2);
+        editor.command("bold");
+      }, { source, syntax });
+      assert.equal(await page.evaluate(() => editor.getMarkdown()), source.replace("__inner__", "inner"), syntax);
+      // Type earlier on the same line, then resize the second image after its offsets have moved.
+      const images = "start " + source.slice(source.indexOf("![A]"));
+      await page.evaluate((images) => {
+        editor.setMarkdown(images);
+        editor.setSelection(2);
+      }, images);
+      await page.keyboard.type("XX");
+      const typed = images.replace("start", "stXXart");
+      if (syntax !== "source") await page.locator(".byEDimage").first().focus();
+      await page.evaluate((typed) => {
+        editor.setSelection(typed.lastIndexOf("![A]") + 2);
+        editor.command("imageSize", "xl");
+      }, typed);
+      assert.equal(await page.evaluate(() => editor.getMarkdown()), typed.replace("(b)<!-- bymd:size=small", "(b)<!-- bymd:size=xl"), syntax);
+      const result = await page.evaluate((typed) => {
+        editor.command("undo");
+        editor.setSelection(typed.indexOf("same"), typed.lastIndexOf("same") + 4);
+        const crossCell = editor.command("bold");
+        editor.setSelection(typed.indexOf("first"), typed.indexOf("second"));
+        editor.command("heading", 2);
+        return [crossCell, editor.getMarkdown()];
+      }, typed);
+      assert.deepEqual(result, [false, typed.replace("first", "## first")], syntax);
+    }
+  });
+
   await t.test("controls and hidden No-code boundaries keep edits in their owning block", async () => {
     const source = ["before **one** gap **two** end", "- [ ] task", "  - [ ] nested", "~~~js", "~~~", "after"].join("\r\n");
     for (const syntax of ["no-code", "clean", "assisted"]) {

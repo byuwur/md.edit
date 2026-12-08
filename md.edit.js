@@ -38,6 +38,7 @@
   const shortcutKeys = { bold: "B", italic: "I", undo: "Z", redo: "Shift + Z" };
   const wraps = { bold: "**", italic: "*", strikethrough: "~~", inlineCode: "`" };
   const modes = ["no-code", "clean", "assisted", "source"];
+  const formatTypes = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" };
   const imageSizes = ["default", "original", "xs", "small", "regular", "large", "xl"];
   const tableTools = [
     ["tableRowAbove", "arrow-up"],
@@ -1104,6 +1105,7 @@
       position = { anchor: 0, focus: 0 },
       savedPosition = position,
       fullSelection = null;
+    let emptyCaret = null;
     let history = [],
       historyIndex = 0,
       historyBytes = 0,
@@ -1391,13 +1393,10 @@
       if (!dirty && lines.length) heading.value = String(lines[lineAt(position.focus)].meta.level || 0);
       const from = Math.min(position.anchor, position.focus),
         to = Math.max(position.anchor, position.focus);
-      // Source input stays plain; parse it only when a formatting command needs the grammar.
-      const formatting = syntax === "source" ? null : formattingAt(from);
+      // Bound toolbar work while typing plain source. Explicit commands always inspect the owning block.
+      const formatting = syntax === "source" && dirty && source.length > 8192 ? null : formattingAt(from);
       for (const [name, marker] of Object.entries(wraps)) {
-        const tokenType = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" }[name];
-        const pressed = formatting
-          ? formatting.formats.some((token) => (token.type === tokenType || (token.type === "strongEm" && ["strong", "em"].includes(tokenType))) && formatting.from + token.bodyFrom <= from && formatting.from + token.bodyTo >= to)
-          : hasWrapper(from, to, marker);
+        const pressed = !!formatAt(formatting, name, from, to) || !!literalWrapper(from, to, marker, formatting);
         const button = commandButtons.get(name);
         if (button && button.getAttribute("aria-pressed") !== String(pressed)) button.setAttribute("aria-pressed", String(pressed));
       }
@@ -1460,7 +1459,8 @@
     };
     // Associate rendered text nodes with source slices so selections never depend on HTML serialization.
     const mappedText = (parent, record, from, to, className = "") => {
-      if (to <= from) return;
+      // An empty inline format still needs a visible caret position between its hidden delimiters.
+      if (to < from || (to === from && (className || record.from + from !== emptyCaret))) return;
       const text = document.createTextNode(record.text.slice(from, to));
       textMap.set(text, { record, from, to });
       record.points.push({ node: text, from, to });
@@ -1843,6 +1843,20 @@
     };
 
     // ===== INCREMENTAL RENDERING =====
+    // Parse an unfinished format with a temporary body; map every range back to the real source.
+    const editingTokens = (value, offset) => {
+      if (emptyCaret === null || emptyCaret <= offset || emptyCaret >= offset + value.length) return global.byMDviewer.parseInline(value, options);
+      const at = emptyCaret - offset;
+      const tokens = global.byMDviewer.parseInline(value.slice(0, at) + "x" + value.slice(at), options);
+      const adjust = (items) => {
+        for (const token of items) {
+          for (const key of ["from", "to", "bodyFrom", "bodyTo", "sizeFrom"]) if (token[key] > at) token[key]--;
+          if (token.children) adjust(token.children);
+        }
+      };
+      adjust(tokens);
+      return tokens;
+    };
     const renderInline = (target, record, from, to) => {
       const value = record.text.slice(from, to);
       if (value.length > 8192 || record.meta.type === "source") {
@@ -1925,7 +1939,7 @@
         }
       };
       const started = metrics ? performance.now() : 0,
-        tokens = global.byMDviewer.parseInline(value);
+        tokens = editingTokens(value, record.from + from);
       measure("parse", started, { characters: value.length, scope: "inline" });
       render(target, tokens);
     };
@@ -2069,6 +2083,11 @@
     const classify = (record, previous, next) => {
       const started = metrics ? performance.now() : 0;
       record.meta = global.byMDviewer.scanLine(record.text, previous?.meta.state, next?.text || "");
+      if (emptyCaret > record.from && emptyCaret < record.from + record.text.length && ["rule", "fenceOpen"].includes(record.meta.type)) {
+        // In the editor, an empty inline pair accepts typing before it acquires a Markdown body.
+        record.meta = global.byMDviewer.scanLine("x", previous?.meta.state, "", options);
+        record.meta.bodyTo = record.text.length;
+      }
       measure("parse", started, { characters: record.text.length, scope: "line" });
     };
     // Reuse structural groups and editable children so unrelated edits retain DOM identity and selection.
@@ -2395,6 +2414,16 @@
         rawTo = syntax === "source" ? rawOffset(to) : 0;
       sourceRequest?.abort();
       source = source.slice(0, from) + inserted + source.slice(to);
+      const previousEmptyLine = emptyCaret !== null && syntax !== "source" && !(from <= emptyCaret && emptyCaret <= to) ? lines[lineAt(emptyCaret)] : null;
+      if (emptyCaret !== null) {
+        if (to < emptyCaret) emptyCaret += inserted.length - (to - from);
+        else if (from <= emptyCaret) emptyCaret = null;
+      }
+      // Retain the editing position inside freshly inserted delimiters, even when the line looks like a rule or fence.
+      if (next && next.anchor === next.focus && (wraps[type] || type === "history")) {
+        const at = next.focus;
+        emptyCaret = at > 0 && "*_~`".includes(source[at]) && source[at - 1] === source[at] ? at : null;
+      }
       updateRawBreaks(from, to, inserted);
       if (surface.dataset.empty !== String(!source)) surface.dataset.empty = String(!source);
       const after = next || { anchor: from + inserted.length, focus: from + inserted.length };
@@ -2403,6 +2432,11 @@
         dirty = true;
       } else if (native?.stable) acceptNativeText(native);
       else patch(from, to, inserted);
+      if (previousEmptyLine && lines[lineAt(previousEmptyLine.from)] === previousEmptyLine &&
+          !(emptyCaret > previousEmptyLine.from && emptyCaret < previousEmptyLine.from + previousEmptyLine.text.length)) {
+        // Leaving another unfinished row can restore its normal rule or fence classification.
+        patch(previousEmptyLine.from, previousEmptyLine.from, "");
+      }
       if (remember) {
         // A new edit forks history at the current undo position, making the previous redo branch unreachable.
         const discarded = history.splice(historyIndex);
@@ -2537,13 +2571,22 @@
     };
 
     // ===== FORMATTING =====
-    const formattingAt = (offset) => {
+    // Source mode has no live visual index after typing. Scan block context only for an explicit formatting command.
+    const commandLines = (from, to) => {
+      if (!dirty) return lines.slice(lineAt(from), lineAt(to) + 1);
+      if (!rich) return [];
+      const records = split(source);
+      const last = lineAt(to, records);
+      for (let i = 0; i <= last; i++) classify(records[i], records[i - 1], records[i + 1]);
+      return records.slice(lineAt(from, records), last + 1);
+    };
+    const formattingAt = (offset, record) => {
       if (syntax !== "source" && !dirty) return lines[lineAt(offset)];
       if (!rich) return null;
-      const from = offset ? Math.max(source.lastIndexOf("\n", offset - 1), source.lastIndexOf("\r", offset - 1)) + 1 : 0;
-      const text = source.slice(from, from + 8193).split(/[\r\n]/, 1)[0];
-      // Match the visual renderer's inline limit, including in Source mode.
-      if (text.length > 8192) return null;
+      record ||= commandLines(offset, offset)[0];
+      const { text, meta } = record;
+      const body = meta.cells?.find((cell) => record.from + cell.from <= offset && offset <= record.from + cell.to);
+      const start = body?.from ?? meta.bodyFrom, end = body?.to ?? meta.bodyTo;
       const formats = [];
       const collect = (tokens) => {
         for (const token of tokens) {
@@ -2551,21 +2594,33 @@
           if (token.children) collect(token.children);
         }
       };
-      collect(global.byMDviewer.parseInline(text));
-      return { from, formats };
+      if (end - start <= 8192 && !["code", "fenceOpen", "fenceClose", "source", "tableDelimiter", "rule"].includes(meta.type)) {
+        collect(editingTokens(text.slice(start, end), record.from + start));
+      }
+      return { from: record.from + start, formats };
     };
-    const hasWrapper = (from, to, marker) => {
-      if (source.slice(Math.max(0, from - marker.length), from) !== marker || source.slice(to, to + marker.length) !== marker) return false;
-      if (marker !== "*") return true;
-      // The parser-free Source fallback must not treat Bold's two stars as Italic.
-      const starRun = (offset) => {
-        let start = offset,
-          end = offset;
-        while (source[start - 1] === "*") start--;
-        while (source[end] === "*") end++;
-        return end - start;
-      };
-      return starRun(from) % 2 === 1 && starRun(to) % 2 === 1;
+    const formatAt = (formatting, name, from, to) => {
+      const type = formatTypes[name];
+      return formatting?.formats.findLast((token) => {
+        if (token.type !== type && !(token.type === "strongEm" && (name === "bold" || name === "italic"))) return false;
+        const base = formatting.from;
+        return (base + token.bodyFrom <= from && to <= base + token.bodyTo) || (base + token.from === from && base + token.to === to);
+      });
+    };
+    const literalWrapper = (from, to, marker, formatting) => {
+      const size = marker.length;
+      // A manually entered empty pair, or an unparsed selection, can still be toggled from its centre or its whole source range.
+      for (const [start, end] of [[from - size, to + size], [from, to]]) {
+        if (start < 0 || end > source.length || end - start < 2 * size || source.slice(start, start + size) !== marker || source.slice(end - size, end) !== marker) continue;
+        if (source[start - 1] === marker[0] || source[end] === marker[0] || source.slice(0, start).match(/\\+$/)?.[0].length % 2) continue;
+        // A different parsed wrapper or literal code span owns its delimiters.
+        if (formatting?.formats.some((item) => {
+          const a = formatting.from + item.from, b = formatting.from + item.to;
+          return (item.type === "code" && a <= start && end <= b) || (item.bodyFrom !== undefined && ((a === start && b < end) || (b === end && a > start)));
+        })) continue;
+        if (marker === "*" && end - start > 2 && (source[start + 1] === "*" || source[end - 2] === "*")) continue;
+        return { start, end };
+      }
     };
     /** Include cell padding while finding only parser-recognized separators. @param {string} text Source row. @param {Object[]} cells Parsed cells. @returns {Object[]} Raw cell ranges excluding pipes. */
     const tableCellBounds = (text, cells) =>
@@ -2714,51 +2769,98 @@
         }
         return changed;
       }
-      if (syntax === "no-code" && lines[lineAt(from)]?.meta.type === "source") {
+      const selected = source.slice(from, to);
+      const inline = Object.hasOwn(wraps, name) || name === "link" || name === "image";
+      if (inline && /[\r\n]/.test(selected)) {
+        announce("inlineSelection");
+        return false;
+      }
+      // Block styles apply to the intersected lines. The line after a selected newline belongs to the next block.
+      const limit = Math.max(from, to - (selected.endsWith("\r\n") ? 2 : /[\r\n]$/.test(selected) ? 1 : 0));
+      const records = commandLines(from, limit);
+      if (syntax === "no-code" && records.some((record) => record.meta.type === "source")) {
         announce("readOnlyBlock");
+        return false;
+      }
+      const row = records[0];
+      if (inline && row?.meta.cells && !row.meta.cells.some((cell) => row.from + cell.from <= from && row.from + cell.to >= to)) {
+        announce("inlineSelection");
         return false;
       }
       if (wraps[name]) {
         let marker = wraps[name];
-        const selected = source.slice(from, to);
-        if (/[\r\n]/.test(selected) || (syntax !== "source" && lines[lineAt(from)]?.meta.cells?.some((cell) => from - lines[lineAt(from)].from <= cell.to && to - lines[lineAt(from)].from > cell.to))) {
-          announce("inlineSelection");
-          return false;
-        }
-        const formatting = formattingAt(from);
-        if (formatting) {
-          const type = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" }[name];
-          const token = formatting.formats.find((item) => {
-            if (item.type !== type && !(item.type === "strongEm" && ["strong", "em"].includes(type))) return false;
-            const bodyFrom = formatting.from + item.bodyFrom,
-              bodyTo = formatting.from + item.bodyTo;
-            return from === to ? syntax !== "source" && bodyFrom <= from && bodyTo >= from : (bodyFrom === from && bodyTo === to) || (formatting.from + item.from === from && formatting.from + item.to === to);
-          });
-          if (token) {
-            const start = formatting.from + token.from,
-              end = formatting.from + token.to,
-              body = formatting.from + token.bodyFrom,
-              text = source.slice(body, formatting.from + token.bodyTo);
-            // Removing one style from combined emphasis must retain the other style's delimiters.
-            const remaining = token.type === "strongEm" ? source.slice(start, start + (name === "bold" ? 1 : 2)) : "";
-            const anchor = start + remaining.length + Math.max(0, Math.min(text.length, position.anchor - body)),
-              focus = start + remaining.length + Math.max(0, Math.min(text.length, position.focus - body));
-            return change(start, end, remaining + text + remaining, { anchor, focus }, name);
+        const formatting = formattingAt(from, row);
+        const token = formatAt(formatting, name, from, to);
+        if (token) {
+          const start = formatting.from + token.from, end = formatting.from + token.to;
+          const body = formatting.from + token.bodyFrom, stop = formatting.from + token.bodyTo;
+          // Removing one style from combined emphasis retains the other pair of delimiters.
+          const remaining = token.type === "strongEm" ? (name === "bold" ? source[start] : source.slice(body - 2, body)) : "";
+          // A redundant nested style can lose its own pair while the surrounding style remains intact.
+          const nestedStyle = formatting.formats.some((outer) => outer !== token &&
+            (outer.type === formatTypes[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) &&
+            outer.bodyFrom <= token.from && outer.bodyTo >= token.to);
+          if (!nestedStyle && from < to && from >= body && to <= stop && (from > body || to < stop)) {
+            // Reopen nested styles on each slice so changing a selection cannot strand a delimiter.
+            const tokenBase = token.children?.length ? body - token.children[0].from : formatting.from;
+            const slice = (parent, begin, finish) => {
+              let result = "", cursor = begin;
+              for (const child of parent.children || []) {
+                const a = tokenBase + child.from, b = tokenBase + child.to;
+                if (b <= begin || a >= finish || child.bodyFrom === undefined || (a >= begin && b <= finish)) continue;
+                const inner = tokenBase + child.bodyFrom, limit = tokenBase + child.bodyTo;
+                result += source.slice(cursor, Math.max(cursor, a));
+                if (Math.max(begin, inner) < Math.min(finish, limit)) {
+                  result += source.slice(a, inner) + slice(child, Math.max(begin, inner), Math.min(finish, limit)) + source.slice(limit, b);
+                }
+                cursor = Math.min(finish, b);
+              }
+              return result + source.slice(cursor, finish);
+            };
+            // Delimiters next to whitespace cannot open or close emphasis. Keep boundary spaces outside the pair.
+            const styled = (text, open, close) => text.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, before, middle, after) => before + (middle ? open + middle + close : "") + after);
+            const open = source.slice(start, body).replace(/_/g, "*"), close = source.slice(stop, end).replace(/_/g, "*");
+            const left = styled(slice(token, body, from), open, close), right = styled(slice(token, to, stop), open, close);
+            const middle = styled(slice(token, from, to), remaining, remaining);
+            const first = start + left.length, last = first + middle.length;
+            return change(start, end, left + middle + right, position.anchor <= position.focus ? { anchor: first, focus: last } : { anchor: last, focus: first }, name);
           }
+          const adjust = (offset) => start + remaining.length + Math.max(0, Math.min(stop - body, offset - body));
+          return change(start, end, remaining + source.slice(body, stop) + remaining, { anchor: adjust(position.anchor), focus: adjust(position.focus) }, name);
         }
         // Use a delimiter longer than every selected backtick run so the code body cannot close it early.
         if (name === "inlineCode" && selected.includes("`")) marker = "`".repeat(Math.max(...[...selected.matchAll(/`+/g)].map((match) => match[0].length)) + 1);
-        if (!formatting && hasWrapper(from, to, marker)) return change(from - marker.length, to + marker.length, selected, { anchor: from - marker.length, focus: to - marker.length }, name);
-        if (!formatting && selected.length >= marker.length * 2 && hasWrapper(from + marker.length, to - marker.length, marker))
-          return change(from, to, selected.slice(marker.length, -marker.length), { anchor: from, focus: to - marker.length * 2 }, name);
-        const body = selected || (syntax === "no-code" ? languageText.text : "");
-        return change(from, to, marker + body + marker, { anchor: from + marker.length, focus: from + marker.length + body.length }, name);
+        const wrapper = literalWrapper(from, to, marker, formatting);
+        if (wrapper) {
+          const { start, end } = wrapper;
+          const value = source.slice(start + marker.length, end - marker.length);
+          const adjust = (offset) => start + Math.min(value.length, Math.max(0, offset - start - marker.length));
+          return change(start, end, value, { anchor: adjust(position.anchor), focus: adjust(position.focus) }, name);
+        }
+        let start = from, end = to, open = marker, close = marker;
+        if (from < to && formatting && name !== "inlineCode") {
+          // Reapplying a style to a gap joins adjoining spans instead of creating touching delimiter runs.
+          for (const item of formatting.formats) {
+            if (item.type !== formatTypes[name]) continue;
+            const base = formatting.from;
+            if (base + item.to === from && source.slice(base + item.bodyTo, from) === marker) {
+              start = base + item.bodyTo;
+              open = "";
+            }
+            if (base + item.from === to && source.slice(to, base + item.bodyFrom) === marker) {
+              end = base + item.bodyFrom;
+              close = "";
+            }
+          }
+        }
+        const shift = start - from + open.length;
+        return change(start, end, open + selected + close, { anchor: position.anchor + shift, focus: position.focus + shift }, name);
       }
       if (["heading", "paragraph", "bulletList", "orderedList", "checklist", "blockquote"].includes(name)) {
-        const start = Math.max(source.lastIndexOf("\n", from - 1), source.lastIndexOf("\r", from - 1)) + 1;
-        const remainder = source.slice(to).search(/[\r\n]/);
-        const end = remainder < 0 ? source.length : to + remainder;
-        if (syntax !== "source" && lines[lineAt(from)].meta.cells) {
+        const start = from ? Math.max(source.lastIndexOf("\n", from - 1), source.lastIndexOf("\r", from - 1)) + 1 : 0;
+        const remainder = source.slice(limit).search(/[\r\n]/);
+        const end = remainder < 0 ? source.length : limit + remainder;
+        if (records.some((record) => record.meta.cells || record.meta.type === "tableDelimiter")) {
           announce("paragraphOutsideTable");
           return false;
         }
@@ -3418,6 +3520,7 @@
       hideContextToolbar();
       documentURL = url && /^https?:\/\//i.test(url) ? url : undefined;
       source = value;
+      emptyCaret = null;
       eol = source.match(/\r\n|\r|\n/)?.[0] || "\n";
       syncRawBreaks();
       history = [];
