@@ -151,6 +151,7 @@
     }
     // Without grapheme segmentation, at least keep UTF-16 surrogate pairs together during deletion.
     let next = index + direction;
+    // A low surrogate preceded by a high surrogate is the second half of one code point. Check the halves in caret-travel order.
     if (direction < 0 && /[\uDC00-\uDFFF]/.test(text[next] || "") && /[\uD800-\uDBFF]/.test(text[next - 1] || "")) next--;
     if (direction > 0 && /[\uD800-\uDBFF]/.test(text[index] || "") && /[\uDC00-\uDFFF]/.test(text[next] || "")) next++;
     return Math.max(0, Math.min(text.length, next));
@@ -1008,6 +1009,7 @@
   // Mount an editor with caller-owned persistence; all selections use UTF-16 source offsets.
   const sourceURL = (input, options) => {
     if (options?.sourceType === "text") return;
+    // Recognize whitespace-free HTTP(S) URLs and explicit paths. Excluding // and /* from the root-path case keeps source comments from triggering a fetch.
     if (typeof input === "string") return /^(?:https?:\/\/|\.{1,2}\/|\/(?![/*]))[^\s]+$/i.test(input) ? input : undefined;
     if (input && Object.hasOwn(input, "url") && typeof input.url === "string" && Object.keys(input).length === 1) return input.url.trim() || undefined;
   };
@@ -2023,6 +2025,7 @@
           );
           view.append(box);
         }
+        // An odd run of trailing backslashes leaves one unpaired hard-break marker to map separately from the visible text.
         const hardBreak = record.text.slice(meta.bodyFrom, meta.bodyTo).match(/\\+$/);
         const bodyTo = hardBreak?.[0].length % 2 ? meta.bodyTo - 1 : meta.bodyTo;
         renderInline(view, record, meta.bodyFrom, bodyTo);
@@ -2999,6 +3002,7 @@
         inserted = event.data ?? "";
         if (inserted === "|" && syntax !== "source") {
           const record = lines[lineAt(from)];
+          // After an even run of backslashes a pipe would start another cell. Escape the typed pipe to keep it in the current cell.
           if (record.meta.cells && !record.formats.some((token) => token.type === "code" && record.from + token.bodyFrom <= from && record.from + token.bodyTo >= to) && source.slice(record.from, from).match(/\\*$/)[0].length % 2 === 0)
             inserted = "\\|";
         }
@@ -3100,6 +3104,7 @@
           change(
             from,
             to,
+            // Leave an odd number of backslashes before a pasted pipe so it stays literal inside the table cell.
             text.replace(/(\\*)\|/g, (value, slashes) => (slashes.length % 2 ? value : `${slashes}\\|`)),
             null,
             "paste"
