@@ -19,11 +19,15 @@ export default function MDedit(props: Props): JSX.Element {
   let host!: HTMLDivElement;
   onMount(() => {
     const binding = bindView(host, {
-      get onReady() { return local.onReady; },
-      get onError() { return local.onError; },
+      get onReady() {
+        return local.onReady;
+      },
+      get onError() {
+        return local.onError;
+      },
       onChange(markdown) {
         local.onChange?.(markdown);
-        if (local.value !== undefined) reconcile(count => count + 1);
+        if (local.value !== undefined) reconcile((count) => count + 1);
       }
     });
     createEffect(() => {
@@ -32,5 +36,13 @@ export default function MDedit(props: Props): JSX.Element {
     });
     onCleanup(() => binding.destroy());
   });
-  return createComponent(Dynamic, mergeProps(attributes, { component: "div" as const, ref: (element: HTMLDivElement) => { host = element; } }));
+  return createComponent(
+    Dynamic,
+    mergeProps(attributes, {
+      component: "div" as const,
+      ref: (element: HTMLDivElement) => {
+        host = element;
+      }
+    })
+  );
 }
