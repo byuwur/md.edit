@@ -1016,7 +1016,7 @@
   const fetchSource = async (url, signal) => {
     const response = await fetch(url, { signal });
     if (!response.ok) throw new Error(`Unable to load source: HTTP ${response.status}.`);
-    return response.text();
+    return { text: await response.text(), url: response.url };
   };
 
   function byMDeditor(element, markdown, options = {}) {
@@ -1087,7 +1087,7 @@
     }
     const abort = new AbortController(),
       signal = abort.signal;
-    let sourceRequest;
+    let sourceRequest, documentURL;
     let alive = true,
       previewing = false,
       dirty = false,
@@ -1885,7 +1885,15 @@
           }
           if (token.type === "image") {
             const img = node("img", "byEDimage");
-            img.src = token.url;
+            let src = token.url;
+            if (documentURL && !src.startsWith("#")) {
+              try {
+                src = new URL(src, documentURL).href;
+              } catch {
+                /* Keep the authored URL. */
+              }
+            }
+            img.src = src;
             img.alt = token.text;
             img.loading = "lazy";
             img.contentEditable = "false";
@@ -2002,6 +2010,7 @@
         readOnly.title = languageText.readOnlyBlock;
         view.append(readOnly);
         global.byMDviewer(readOnly, record.text, {
+          baseURL: documentURL,
           sourceType: "text",
           toolbar: false,
           statusBar: false,
@@ -3320,11 +3329,12 @@
     });
 
     // ===== MODES AND LIFECYCLE =====
-    const replaceMarkdown = (value) => {
+    const replaceMarkdown = (value, url) => {
       if (typeof value !== "string") throw new TypeError("byMDeditor.setMarkdown: value must be a string.");
       if (value.length > 2000000) throw new RangeError("Document exceeds 2,000,000 characters.");
       finishComposition();
       hideContextToolbar();
+      documentURL = url && /^https?:\/\//i.test(url) ? url : undefined;
       source = value;
       eol = source.match(/\r\n|\r|\n/)?.[0] || "\n";
       syncRawBreaks();
@@ -3428,6 +3438,7 @@
           const started = metrics ? performance.now() : 0;
           syncPreviewTheme();
           global.byMDviewer(preview, source, {
+            baseURL: documentURL,
             sourceType: "text",
             toolbar: false,
             animations: options.animations,
@@ -3557,9 +3568,9 @@
       const request = new AbortController();
       sourceRequest = request;
       api.ready = fetchSource(url, request.signal)
-        .then((text) => {
+        .then(({ text, url }) => {
           if (request.signal.aborted) return false;
-          replaceMarkdown(text);
+          replaceMarkdown(text, url);
           return true;
         })
         .catch((error) => {

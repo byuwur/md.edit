@@ -598,14 +598,20 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       route.fulfill({
         contentType: "text/plain",
         headers: { "Access-Control-Allow-Origin": "*" },
-        body: "# Editable file"
+        body: "# Editable file\n\n[Guide](./guide.md) ![Logo](./logo.png)"
       })
     );
     const displayed = await page.evaluate(async (url) => {
       const editor = byMDeditor(root, url);
-      return (await editor.ready) && editor.getMarkdown();
+      await editor.ready;
+      editor.setPreview(true);
+      return editor.getMarkdown();
     }, url);
     assert.match(displayed, /Editable file/);
+    if (await page.evaluate(() => !!byMDviewer.dialects)) {
+      assert.equal(await page.locator(".byEDpreview a.byMDlink").getAttribute("href"), new URL("./guide.md", url).href);
+      assert.equal(await page.locator(".byEDpreview img").getAttribute("src"), new URL("./logo.png", url).href);
+    }
   });
 
   await t.test("a local edit takes precedence over the initial URL", async () => {
