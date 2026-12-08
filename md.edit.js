@@ -39,6 +39,11 @@
   const wraps = { bold: "**", italic: "*", strikethrough: "~~", inlineCode: "`" };
   const modes = ["no-code", "clean", "assisted", "source"];
   const formatTypes = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" };
+  const gfmTools = ["strikethrough", "checklist", "table"];
+  const validateDialect = (value) => {
+    if (value !== "gfm" && value !== "commonmark") throw new RangeError("Markdown dialect must be gfm or commonmark.");
+    if (value === "commonmark" && global.byMDviewer && !global.byMDviewer.dialects?.includes(value)) throw new Error("CommonMark mode requires a version of MD.view with dialect support.");
+  };
   const imageSizes = ["default", "original", "xs", "small", "regular", "large", "xl"];
   const tableTools = [
     ["tableRowAbove", "arrow-up"],
@@ -1028,6 +1033,7 @@
     let source = url ? "" : markdown instanceof HTMLElement ? markdown.textContent : (markdown ?? element.textContent);
     if (typeof source !== "string") throw new TypeError("byMDeditor: Markdown must be a string or HTMLElement.");
     if (source.length > 2000000) throw new RangeError("byMDeditor: maximum document size is 2,000,000 characters.");
+    validateDialect(options.dialect === undefined ? "gfm" : options.dialect);
     let language = resolveLanguage(element, options.language ?? "auto");
     const translations = options.translations ?? {};
     if (typeof translations !== "object" || Array.isArray(translations) || Object.values(translations).some((value) => typeof value !== "string")) throw new TypeError("Translations must be an object of text labels.");
@@ -1053,6 +1059,7 @@
       statusBar = false,
       shortcuts = true,
       codeHighlighting = true,
+      dialect = "gfm",
       ...otherOptions
     } = options;
     options = {
@@ -1075,7 +1082,8 @@
       paletteSelect,
       statusBar,
       shortcuts,
-      codeHighlighting
+      codeHighlighting,
+      dialect
     };
     options.historyLimit = Math.max(0, Math.min(1000, Math.trunc(Number(options.historyLimit)) || 0));
     let syntax = modes.includes(options.syntax) ? options.syntax : "clean";
@@ -1356,6 +1364,7 @@
       const control = button(name, icon, () => (["link", "image", "table", "codeBlock"].includes(name) ? openDialog(name) : api.command(name)));
       control.dataset.command = name;
       commandButtons.set(name, control);
+      if (gfmTools.includes(name)) control.disabled = options.dialect === "commonmark";
       if (wraps[name]) control.setAttribute("aria-pressed", "false");
     }
     const toolbars = node("div", "byEDtoolbars");
@@ -2038,6 +2047,7 @@
         view.append(readOnly);
         global.byMDviewer(readOnly, record.text, {
           baseURL: documentURL,
+          dialect: options.dialect,
           sourceType: "text",
           toolbar: false,
           statusBar: false,
@@ -2082,7 +2092,7 @@
     // Carry the previous line's parser state forward and inspect the next line only for table headers.
     const classify = (record, previous, next) => {
       const started = metrics ? performance.now() : 0;
-      record.meta = global.byMDviewer.scanLine(record.text, previous?.meta.state, next?.text || "");
+      record.meta = global.byMDviewer.scanLine(record.text, previous?.meta.state, next?.text || "", options);
       if (emptyCaret > record.from && emptyCaret < record.from + record.text.length && ["rule", "fenceOpen"].includes(record.meta.type)) {
         // In the editor, an empty inline pair accepts typing before it acquires a Markdown body.
         record.meta = global.byMDviewer.scanLine("x", previous?.meta.state, "", options);
@@ -2533,7 +2543,7 @@
         const expected = edit.record.text.slice(0, local) + edit.inserted + edit.record.text.slice(edit.to - edit.record.from);
         const index = lineAt(edit.from),
           started = metrics ? performance.now() : 0;
-        const meta = global.byMDviewer.scanLine(expected, lines[index - 1]?.meta.state, lines[index + 1]?.text || "");
+        const meta = global.byMDviewer.scanLine(expected, lines[index - 1]?.meta.state, lines[index + 1]?.text || "", options);
         measure("parse", started, { characters: expected.length, scope: "line" });
         edit.meta = meta;
         edit.stable = edit.point.node.isConnected && edit.record.view.textContent === expected && meta.type === edit.record.meta.type && meta.bodyFrom === edit.record.meta.bodyFrom;
@@ -2715,6 +2725,7 @@
     };
     const command = (name, value) => {
       if (!alive || previewing) return false;
+      if (options.dialect === "commonmark" && (gfmTools.includes(name) || name === "insertTable" || tableTools.some(([action]) => action === name))) return false;
       finishComposition();
       position = selection();
       const from = Math.min(position.anchor, position.focus),
@@ -2866,9 +2877,13 @@
         }
         const prefix = name === "heading" && Number(value) > 0 ? "#".repeat(Math.min(6, Math.max(1, Number(value)))) + " " : { bulletList: "- ", orderedList: "1. ", checklist: "- [ ] ", blockquote: "> " }[name] || "";
         const original = source.slice(start, end);
+        // Match one existing heading, list, task or quote prefix so changing block format can replace just that prefix.
+        const prefixPattern = /^(?: {0,3}#{1,6}(?:\s+|$)|(?:[-+*]|\d+[.)])\s+(\[[ xX]\]\s+)?|> ?)/;
+        // In CommonMark the checkbox spelling is part of the item's text.
+        const keepTaskText = options.dialect === "commonmark" ? "$1" : "";
         const output = original
           .split(/(\r\n|\r|\n)/)
-          .map((line, index) => (index % 2 || (!line.trim() && /[\r\n]/.test(original)) ? line : prefix + line.replace(/^(?: {0,3}#{1,6}(?:\s+|$)|(?:[-+*]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|> ?)/, "")))
+          .map((line, index) => (index % 2 || (!line.trim() && /[\r\n]/.test(original)) ? line : prefix + line.replace(prefixPattern, keepTaskText)))
           .join("");
         return change(start, end, output, { anchor: start + prefix.length, focus: start + output.length }, name);
       }
@@ -3574,6 +3589,22 @@
         scheduleToolbar();
         announce(modeDescriptions[mode]);
       },
+      setDialect(dialect) {
+        if (!alive || dialect === options.dialect) return;
+        validateDialect(dialect);
+        finishComposition();
+        const current = previewing ? savedPosition : selection();
+        hideContextToolbar();
+        options.dialect = dialect;
+        for (const name of gfmTools) commandButtons.get(name)?.toggleAttribute("disabled", dialect === "commonmark");
+        dirty = true;
+        if (previewing) api.setPreview(true);
+        else if (syntax !== "source") {
+          build();
+          restore(current, false);
+        }
+        scheduleToolbar();
+      },
       setToolbar(visible) {
         if (!alive) return;
         toolbar.classList.add("byVIEWreveal");
@@ -3624,6 +3655,7 @@
           syncPreviewTheme();
           global.byMDviewer(preview, source, {
             baseURL: documentURL,
+            dialect: options.dialect,
             sourceType: "text",
             toolbar: false,
             animations: options.animations,

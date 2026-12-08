@@ -21,6 +21,7 @@ const owners = new WeakMap();
 
 const controls = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "statusBar", "controlsCompact"];
 const setters = {
+  dialect: ["setDialect", "gfm"],
   language: ["setLanguage", "auto"],
   syntax: ["setSyntaxMode", "clean"],
   toolbar: ["setToolbar", true],
@@ -114,7 +115,7 @@ export function createInstance(host, value, options = {}, onChange) {
       const remount = keys.some((key) => !controls.includes(key) && !(key in setters) && !["onChange", "sourceType", "theme", "palette", "label", "placeholder"].includes(key));
       pending?.cancel();
       pending = undefined;
-      if (composing && (remount || sourceChanged || "syntax" in changes)) {
+      if (composing && (remount || sourceChanged || "syntax" in changes || "dialect" in changes)) {
         const reflected = Object.is(input, value);
         let run, cancel;
         const ready = new Promise((resolve, reject) => {

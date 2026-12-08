@@ -32,7 +32,7 @@ try {
   execFileSync(process.execPath, ["--input-type=module", "-e", `import {createInstance} from "${pkg.name}"; if (typeof createInstance !== "function") throw Error("Missing module entry");`], { cwd: consumer });
   const sample = "PACKAGE_SAMPLE";
   const imports = `import {createInstance} from "${pkg.name}"; import "${pkg.name}/style.css";`;
-  const example = `const view = createInstance(document.body, ${JSON.stringify(sample)}); await view.ready; view.destroy();`;
+  const example = `const view = createInstance(document.body, ${JSON.stringify(sample)}, { dialect: "gfm" }); await view.ready; view.destroy();`;
   await writeFile(path.join(consumer, "consumer.mts"), imports + example);
   for (const [module, resolution] of [
     ["ESNext", "Bundler"],
@@ -51,6 +51,16 @@ try {
         imports +
         `
     import {MDedit, defineElement} from "${pkg.name}/element";
+    const probe = document.createElement("div");
+    const view = createInstance(probe, "~~example~~");
+    await view.ready;
+    const api = view.api;
+    if (window.byMDviewer.dialects?.includes("commonmark")) {
+      await view.update("~~example~~", { dialect: "commonmark" });
+      if (probe.querySelector(".byEDsurface del")) throw Error("CommonMark update did not reach the editor");
+    }
+    if (view.api !== api) throw Error("Updating Markdown options replaced the editor");
+    view.destroy();
     const Element = defineElement();
     const host = new Element();
     if (host.localName !== MDedit) throw Error("Unexpected custom element name");

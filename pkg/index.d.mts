@@ -76,6 +76,8 @@ export interface Measurement {
 export type Value = string | URLSource | HTMLElement | null;
 
 export interface Options {
+  /** @default "gfm" */
+  dialect?: "gfm" | "commonmark";
   /** Treat URL-shaped strings as literal content. */
   sourceType?: "auto" | "text";
   /** @default "clean" */
@@ -137,6 +139,7 @@ export interface Controller {
   getMarkdown(): string;
   setMarkdown(value: string): void;
   setSyntaxMode(mode: Syntax): void;
+  setDialect(dialect: "gfm" | "commonmark"): void;
   setToolbar(visible: boolean): void;
   setControls(changes: Pick<Options, "controlsCompact" | "credits" | "toolbarToggle" | "syntaxSelect" | "previewToggle" | "themeToggle" | "fontSizeControls" | "paletteSelect" | "statusBar">): void;
   setPreview(visible: boolean): void;

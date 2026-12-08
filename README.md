@@ -348,6 +348,7 @@ Editing the document or calling `setMarkdown()` cancels a pending initial load. 
 editor.getMarkdown();
 editor.setMarkdown("# Another document"); // Replaces the source and clears undo history.
 editor.setSyntaxMode("assisted");
+editor.setDialect("gfm");
 editor.setToolbar(false);
 editor.setControls({ syntaxSelect: false, previewToggle: false, themeToggle: false });
 editor.setAnimations(false);
@@ -397,6 +398,7 @@ Destroying an editor commits any active composition before cleanup, so `onChange
 
 | Option             | Default                                 | Meaning                                                                                                                     |
 | ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `dialect`          | `"gfm"`                                 | Markdown dialect for editing and Preview. Use `"commonmark"` for core syntax.                                               |
 | `syntax`           | `"clean"`                               | `"no-code"`, `"clean"`, `"assisted"`, or `"source"`.                                                                        |
 | `language`         | `"auto"`                                | Controls language; a language tag such as `"es"`, or automatic detection.                                                   |
 | `translations`     | `{}`                                    | Per-instance text overrides, using the keys in `byMDeditor.locales.en`.                                                     |
@@ -476,7 +478,7 @@ Explicit sizes preserve proportions and shrink to fit the document. Resizing cha
 
 Each resize is one undo step in the shared history. Source mode edits this same Markdown, and Preview uses the viewer's matching image sizes while remaining read-only. Default removes the size comment. Images without metadata keep the editor's existing display behavior, including its height limit.
 
-Image sizing requires MD viewer 2.8 or newer in both JavaScript and CSS. The playground and CI use MD.view 3.7. Other Markdown engines supporting HTML comments show the image normally and ignore the sizing; engines that escape raw HTML may expose the comment.
+Image sizing requires MD viewer 2.8 or newer in both JavaScript and CSS. Other Markdown engines supporting HTML comments show the image normally and ignore the sizing; engines that escape raw HTML may expose the comment.
 
 ### Languages
 
@@ -510,6 +512,10 @@ Register a custom dictionary on `byMDeditor.locales` before mounting an editor, 
 The translated sample documents and language names live only in `index.html`. The playground's **Language** setting switches controls and untouched examples; edited or imported documents stay intact. **Restore sample** loads the example in the selected language. The rest of the landing page stays in English.
 
 ### Supported Markdown and limits
+
+The editor defaults to GitHub Flavored Markdown. `editor.setDialect("commonmark")` switches the current document to core syntax and disables the table, checklist, and strikethrough commands. Switching back to `"gfm"` restores them. Source, selection, and undo history survive the switch. The playground remembers the dialect across visits.
+
+Dialect switching requires MD.view 4 or newer. With an older companion, the editor keeps its existing GFM editing behavior. The local playground server loads the sibling MD.view checkout.
 
 Visual editing supports ATX headings, emphasis/strike, ordinary code spans, flat lists and checklists, single-level quotes, links, image descriptions, GFM tables, fences, and dividers. Tables can be inserted with 1-100 data rows and 1-20 columns. Source editing preserves other constructs.
 

@@ -44,6 +44,42 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   });
 
   // ===== RENDERING BEHAVIOR =====
+  await t.test("dialect changes preserve Markdown, selection and undo across editing and Preview", async () => {
+    if (!await page.evaluate(() => byMDviewer.dialects?.includes("commonmark"))) {
+      assert.equal(await page.evaluate(() => {
+        try { byMDeditor(root, "x", { dialect: "commonmark" }); } catch (error) { return error.message.includes("dialect support"); }
+      }), true);
+      return;
+    }
+    const source = ["~~old~~ www.example.org", "", "- [x] ready", "", "A | B", "--- | ---", "1 | 2", "", "```js", "run();", "```"].join("\r\n");
+    const result = await page.evaluate((source) => {
+      const changes = [];
+      const editor = byMDeditor(root, source, { onChange: (value) => changes.push(value) });
+      const surface = root.querySelector(".byEDsurface");
+      const preview = root.querySelector(".byEDpreview");
+      const features = () => ["del", ".byMDlink", "input[type=checkbox]", "table"].map((s) => !!surface.querySelector(s));
+      const before = features();
+      editor.setSelection(5, 2);
+      editor.command("bold");
+      const edited = editor.getMarkdown(), selection = editor.getSelection();
+      editor.setDialect("commonmark");
+      const preserved = JSON.stringify(editor.getSelection()) === JSON.stringify(selection);
+      const core = features();
+      const disabled = ["strikethrough", "checklist", "table"].every((name) =>
+        root.querySelector('[data-command="' + name + '"]').disabled && editor.command(name) === false);
+      editor.setPreview(true);
+      const corePreview = !preview.querySelector("del,table,input[type=checkbox],a");
+      editor.setDialect("gfm");
+      const gfmPreview = !!preview.querySelector("del") && !!preview.querySelector("table") && !!preview.querySelector("pre.byMDshowLanguage");
+      editor.setPreview(false);
+      const unchanged = changes.length === 1 && editor.getMarkdown() === edited;
+      editor.command("undo");
+      return { before, core, disabled, corePreview, gfmPreview, preserved, unchanged, undo: editor.getMarkdown() === source };
+    }, source);
+    assert.deepEqual(result, { before: [true, true, true, true], core: [false, false, false, false], disabled: true,
+      corePreview: true, gfmPreview: true, preserved: true, unchanged: true, undo: true });
+  });
+
   await t.test("toggling a No-code task preserves nested task text and creates one edit per toggle", async () => {
     const source = ["- [x] Draft the guide.", "  - [x] Check the examples.", "  - [ ] Review the image captions.", "- [ ] Publish the guide."].join("\r\n");
     const unchecked = source.replace("[x]", "[ ]");
