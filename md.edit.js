@@ -62,8 +62,8 @@
   };
   const palettes = {
     paletteEssentials: {
-      monokai: "Monokai",
       github: "GitHub",
+      monokai: "Monokai",
       solarized: "Solarized",
       "high-contrast": "High Contrast"
     },

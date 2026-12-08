@@ -10,8 +10,8 @@ export interface URLSource {
 }
 
 export type Palette =
-  | "monokai"
   | "github"
+  | "monokai"
   | "solarized"
   | "high-contrast"
   | "dracula"
