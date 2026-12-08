@@ -172,12 +172,11 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
     (await choices.locator("label").allTextContents()).map((label) => label.trim()),
     frameworks
   );
-  const [firstChoice, secondChoice, row, codeBox] = await Promise.all([
-    choices.locator("label").nth(0).boundingBox(),
-    choices.locator("label").nth(1).boundingBox(),
-    choices.boundingBox(),
-    page.locator("#get-started .code-box").boundingBox()
-  ]);
+  // Read all viewport coordinates together so scrolling cannot split the measurements across frames.
+  const [firstChoice, secondChoice, row, codeBox] = await choices.evaluate((group) => {
+    const [first, second] = group.querySelectorAll("label");
+    return [first, second, group, document.querySelector("#get-started .code-box")].map((element) => element.getBoundingClientRect().toJSON());
+  });
   assert.equal(firstChoice.y, secondChoice.y);
   assert.ok(secondChoice.x > firstChoice.x && row.y + row.height <= codeBox.y + 1);
   for (const label of await choices.locator("label").all()) {
