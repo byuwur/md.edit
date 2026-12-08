@@ -1,3 +1,10 @@
+/*
+ * File: __tests__/serve.cjs
+ * Desc: Checks serve for md.edit.
+ * Deps: node:http, node:fs/promises, node:path.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
+
 const http = require("node:http");
 const fs = require("node:fs/promises");
 const path = require("node:path");

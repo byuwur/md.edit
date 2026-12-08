@@ -1,3 +1,10 @@
+/*
+ * File: pkg/index.d.mts
+ * Desc: Declares the public options, input values and instance API.
+ * Deps: None.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
+
 export interface URLSource {
   url: string;
 }

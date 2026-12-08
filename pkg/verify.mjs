@@ -1,3 +1,10 @@
+/*
+ * File: pkg/verify.mjs
+ * Desc: Checks the package exports, declarations and framework adapters.
+ * Deps: Node.js, esbuild, Playwright and the package archive under test.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
+
 import { build } from "esbuild";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

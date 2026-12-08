@@ -1,4 +1,10 @@
 "use client";
+/*
+ * File: pkg/react.mts
+ * Desc: Connects React props and component lifecycle hooks to the package binding.
+ * Deps: react, ./binding.mjs.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
 
 import type { HTMLAttributes, ReactElement } from "react";
 import { createElement, useEffect, useReducer, useRef } from "react";

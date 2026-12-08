@@ -2,7 +2,9 @@
 /*
  * File: md.edit.js
  * Desc: Source-driven Markdown editing with MD.view parsing and CODE.view colors.
+ * Deps: None.
  * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ *
  * MIT License (see LICENSE).
  */
 (function (global) {

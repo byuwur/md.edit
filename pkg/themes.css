@@ -1,1 +1,8 @@
+/*
+ * File: pkg/themes.css
+ * Desc: Styles the editor and its theme choices.
+ * Deps: @byuwur/md.view/themes.css.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
+
 @import "@byuwur/md.view/themes.css";

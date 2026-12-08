@@ -1,3 +1,10 @@
+/*
+ * File: pkg/angular.ts
+ * Desc: Connects Angular input changes and view lifecycle hooks to the package binding.
+ * Deps: @angular/core, @angular/forms, ./binding.mjs.
+ * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ */
+
 import type { OnChanges, OnDestroy } from "@angular/core";
 import { afterNextRender, Component, ElementRef, EventEmitter, forwardRef, inject, Input, Output } from "@angular/core";
 import type { ControlValueAccessor } from "@angular/forms";

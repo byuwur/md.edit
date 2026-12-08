@@ -1,5 +1,12 @@
 # MD.edit
 
+<!--
+  File: README.md
+  Desc: Introduces MD.edit and documents its usage and setup.
+  Deps: None.
+  Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+-->
+
 Edit Markdown in place and read the original Markdown back when your application saves. MD.view supplies parsing and preview. CODE.view adds optional syntax highlighting.
 
 ![MD.edit preview](prev.jpg)
