@@ -2440,18 +2440,40 @@
       change(entry.from, entry.from + (redo ? entry.removed.length : entry.inserted.length), redo ? entry.inserted : entry.removed, redo ? entry.after : entry.before, "history", false);
     };
     // Commit only the browser-owned composition delta before normal rendering and history resume.
-    const finishComposition = () => {
+    const finishComposition = (event) => {
       if (!composing) return;
       const session = composing;
       composing = null;
+      const first = Math.min(session.before.anchor, session.before.focus),
+        last = Math.max(session.before.anchor, session.before.focus);
+      if (session.useSelection) {
+        // Empty fence placeholders and selections across rows have no single DOM text value to diff.
+        const inserted = event?.data ?? session.data;
+        if (!inserted || !change(first, last, inserted, null, "composition", true, { before: session.before })) {
+          const lastRow = lineAt(last);
+          for (let i = lineAt(first); i <= lastRow; i++) renderLine(lines[i]);
+          reconcile();
+          restore(session.before);
+          queueCode();
+        }
+        return;
+      }
       const next = syntax === "source" ? raw.value : session.record.view.textContent;
       const before = session.value;
+      if (next === before) {
+        if (syntax !== "source") renderLine(session.record);
+        restore(session.before);
+        queueCode();
+        return;
+      }
       let from = 0,
         oldEnd = before.length,
         newEnd = next.length;
-      // Isolate the composition delta so unrelated source and line endings remain untouched.
-      while (from < oldEnd && from < newEnd && before[from] === next[from]) from++;
-      while (oldEnd > from && newEnd > from && before[oldEnd - 1] === next[newEnd - 1]) {
+      // Repeated text on either side of the selection must not move the commit or its caret.
+      const startLimit = syntax === "source" ? rawOffset(first) : first - session.from;
+      const endLimit = syntax === "source" ? rawOffset(last) : last - session.from;
+      while (from < startLimit && from < newEnd && before[from] === next[from]) from++;
+      while (oldEnd > endLimit && newEnd > from && before[oldEnd - 1] === next[newEnd - 1]) {
         oldEnd--;
         newEnd--;
       }
@@ -2460,7 +2482,10 @@
       const end = syntax === "source" ? rawOffset(oldEnd, true) : session.from + oldEnd;
       // Native composition owns its DOM until commit; restore the canonical textarea before patching it.
       if (syntax === "source") raw.value = source;
-      change(start, end, inserted, { anchor: start + inserted.length, focus: start + inserted.length }, "composition", true, { before: session.before });
+      if (!change(start, end, inserted, { anchor: start + inserted.length, focus: start + inserted.length }, "composition", true, { before: session.before })) {
+        if (syntax !== "source") renderLine(session.record);
+        restore(session.before);
+      }
       queueCode();
     };
     // Reconcile native input through the source transaction; HTML is never converted back into Markdown.
@@ -2948,6 +2973,12 @@
 
     // ===== INPUT =====
     const beforeInput = (event) => {
+      // Chromium can finish a replacement with insertText after the composing range was detached.
+      if (composing?.useSelection && !event.isComposing && event.inputType === "insertText" && event.cancelable) {
+        event.preventDefault();
+        finishComposition(event);
+        return;
+      }
       if (composing || event.isComposing || !event.cancelable) return;
       const started = metrics ? performance.now() : 0;
       nativeEdit = null;
@@ -3136,7 +3167,17 @@
         sourceRequest?.abort();
         position = selection();
         const record = lines[lineAt(position.focus)];
-        composing = syntax === "source" ? { value: raw.value, from: 0, before: { ...position } } : { record, value: record.text, from: record.from, before: { ...position } };
+        const multiline = syntax !== "source" && record !== lines[lineAt(position.anchor)];
+        composing = syntax === "source" ? { value: raw.value, before: { ...position } } :
+          { record, value: record.text, from: record.from, before: { ...position }, useSelection: multiline || (syntax === "no-code" && record.meta.type.startsWith("fence")) };
+        if (multiline) {
+          // Let the browser compose on one row. The source transaction replaces the full selection on commit.
+          const start = Math.min(position.anchor, position.focus);
+          restore({ anchor: start, focus: start });
+        }
+      });
+      listenToText("compositionupdate", (event) => {
+        if (composing?.useSelection) composing.data = event.data;
       });
       listenToText("compositionend", finishComposition);
       listenToText("paste", (event) => {

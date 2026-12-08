@@ -120,6 +120,37 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
   });
 
+  if (engine === "chromium") await t.test("native IME commits at the original caret or selection in every mode", async () => {
+    const cdp = await page.context().newCDPSession(page);
+    const source = "one **aaa**\r\ntwo **aaa**\r\nend";
+    const first = source.indexOf("aaa") + 1;
+    try {
+      for (const syntax of ["no-code", "clean", "assisted", "source"]) {
+        for (const last of [first, source.lastIndexOf("aaa") + 2]) {
+          await page.evaluate(({ source, syntax, first, last }) => {
+            window.changes = [];
+            window.editor = byMDeditor(root, source, { syntax, animations: false, onChange: (text) => changes.push(text) });
+            editor.setSelection(last, first);
+            window.neighbor = root.querySelector(".byEDline:last-child");
+          }, { source, syntax, first, last });
+          await cdp.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
+          assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+          await cdp.send("Input.insertText", { text: "a" });
+          const expected = source.slice(0, first) + "a" + source.slice(last);
+          assert.deepEqual(await page.evaluate(() => [editor.getMarkdown(), changes, editor.getSelection()]),
+            [expected, [expected], { anchor: first + 1, focus: first + 1 }], syntax);
+          if (syntax !== "source") assert.equal(await page.evaluate(() => neighbor.isConnected), true);
+          await page.evaluate(() => editor.command("undo"));
+          assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+          await page.evaluate(() => editor.command("redo"));
+          assert.equal(await page.evaluate(() => editor.getMarkdown()), expected);
+        }
+      }
+    } finally {
+      await cdp.detach();
+    }
+  });
+
   await t.test("both toolbar rows stay together when the page or editor scrolls", async () => {
     const result = await page.evaluate(() => {
       const host = document.createElement("div");
