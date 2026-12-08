@@ -12,7 +12,7 @@
   if (global.byMDeditor?.initialized) return;
 
   // ===== METADATA =====
-  byMDeditor.VERSION = "3"; // 2026-12-06
+  byMDeditor.VERSION = "3.1"; // 2026-12-08
   // Mirrored helpers are checked by code.view/.github/scripts/check-family.mjs.
   const componentName = "MD.edit";
   const themeFile = "md";
