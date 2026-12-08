@@ -32,7 +32,7 @@ try {
   execFileSync(process.execPath, ["--input-type=module", "-e", `import {createInstance} from "${pkg.name}"; if (typeof createInstance !== "function") throw Error("Missing module entry");`], { cwd: consumer });
   const sample = "PACKAGE_SAMPLE";
   const imports = `import {createInstance} from "${pkg.name}"; import "${pkg.name}/style.css";`;
-  const example = `const view = createInstance(document.body, ${JSON.stringify(sample)}, { dialect: "gfm" }); await view.ready; view.destroy();`;
+  const example = `const view = createInstance(document.body, ${JSON.stringify(sample)}, { dialect: "gfm" }); await view.ready; view.api.setShowCodeLanguage(false); view.destroy();`;
   await writeFile(path.join(consumer, "consumer.mts"), imports + example);
   for (const [module, resolution] of [
     ["ESNext", "Bundler"],
@@ -55,6 +55,7 @@ try {
     const view = createInstance(probe, "~~example~~");
     await view.ready;
     const api = view.api;
+    await view.update("~~example~~", { showCodeLanguage: false });
     if (window.byMDviewer.dialects?.includes("commonmark")) {
       await view.update("~~example~~", { dialect: "commonmark" });
       if (probe.querySelector(".byEDsurface del")) throw Error("CommonMark update did not reach the editor");

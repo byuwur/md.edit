@@ -22,6 +22,7 @@ const owners = new WeakMap();
 const controls = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "statusBar", "controlsCompact"];
 const setters = {
   dialect: ["setDialect", "gfm"],
+  showCodeLanguage: ["setShowCodeLanguage", true],
   language: ["setLanguage", "auto"],
   syntax: ["setSyntaxMode", "clean"],
   toolbar: ["setToolbar", true],

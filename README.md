@@ -399,6 +399,7 @@ Destroying an editor commits any active composition before cleanup, so `onChange
 | Option             | Default                                 | Meaning                                                                                                                     |
 | ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `dialect`          | `"gfm"`                                 | Markdown dialect for editing and Preview. Use `"commonmark"` for core syntax.                                               |
+| `showCodeLanguage` | `true`                                  | Display a fence’s declared language in Preview.                                                                             |
 | `syntax`           | `"clean"`                               | `"no-code"`, `"clean"`, `"assisted"`, or `"source"`.                                                                        |
 | `language`         | `"auto"`                                | Controls language; a language tag such as `"es"`, or automatic detection.                                                   |
 | `translations`     | `{}`                                    | Per-instance text overrides, using the keys in `byMDeditor.locales.en`.                                                     |
@@ -513,9 +514,9 @@ The translated sample documents and language names live only in `index.html`. Th
 
 ### Supported Markdown and limits
 
-The editor defaults to GitHub Flavored Markdown. `editor.setDialect("commonmark")` switches the current document to core syntax and disables the table, checklist, and strikethrough commands. Switching back to `"gfm"` restores them. Source, selection, and undo history survive the switch. The playground remembers the dialect across visits.
+The editor defaults to GitHub Flavored Markdown. `editor.setDialect("commonmark")` switches the current document to core syntax and disables the table, checklist, and strikethrough commands. Switching back to `"gfm"` restores them. Source, selection, and undo history survive the switch. The playground remembers the dialect and code-language preference across visits.
 
-Dialect switching requires MD.view 4 or newer. With an older companion, the editor keeps its existing GFM editing behavior. The local playground server loads the sibling MD.view checkout.
+Dialect switching and code-language labels require MD.view 4 or newer. With an older companion, the editor keeps its existing GFM editing behavior. The local playground server loads the sibling MD.view checkout.
 
 Visual editing supports ATX headings, emphasis/strike, ordinary code spans, flat lists and checklists, single-level quotes, links, image descriptions, GFM tables, fences, and dividers. Tables can be inserted with 1-100 data rows and 1-20 columns. Source editing preserves other constructs.
 

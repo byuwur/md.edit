@@ -71,13 +71,16 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       const corePreview = !preview.querySelector("del,table,input[type=checkbox],a");
       editor.setDialect("gfm");
       const gfmPreview = !!preview.querySelector("del") && !!preview.querySelector("table") && !!preview.querySelector("pre.byMDshowLanguage");
+      editor.setShowCodeLanguage(false);
+      const code = preview.querySelector("pre");
+      const hidden = !code.classList.contains("byMDshowLanguage") && code.textContent === "run();\n";
       editor.setPreview(false);
       const unchanged = changes.length === 1 && editor.getMarkdown() === edited;
       editor.command("undo");
-      return { before, core, disabled, corePreview, gfmPreview, preserved, unchanged, undo: editor.getMarkdown() === source };
+      return { before, core, disabled, corePreview, gfmPreview, hidden, preserved, unchanged, undo: editor.getMarkdown() === source };
     }, source);
     assert.deepEqual(result, { before: [true, true, true, true], core: [false, false, false, false], disabled: true,
-      corePreview: true, gfmPreview: true, preserved: true, unchanged: true, undo: true });
+      corePreview: true, gfmPreview: true, hidden: true, preserved: true, unchanged: true, undo: true });
   });
 
   await t.test("toggling a No-code task preserves nested task text and creates one edit per toggle", async () => {

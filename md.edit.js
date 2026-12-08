@@ -1060,6 +1060,7 @@
       shortcuts = true,
       codeHighlighting = true,
       dialect = "gfm",
+      showCodeLanguage = true,
       ...otherOptions
     } = options;
     options = {
@@ -1083,7 +1084,8 @@
       statusBar,
       shortcuts,
       codeHighlighting,
-      dialect
+      dialect,
+      showCodeLanguage
     };
     options.historyLimit = Math.max(0, Math.min(1000, Math.trunc(Number(options.historyLimit)) || 0));
     let syntax = modes.includes(options.syntax) ? options.syntax : "clean";
@@ -2048,6 +2050,7 @@
         global.byMDviewer(readOnly, record.text, {
           baseURL: documentURL,
           dialect: options.dialect,
+          showCodeLanguage: options.showCodeLanguage,
           sourceType: "text",
           toolbar: false,
           statusBar: false,
@@ -3605,6 +3608,11 @@
         }
         scheduleToolbar();
       },
+      setShowCodeLanguage(visible) {
+        if (!alive || options.showCodeLanguage === Boolean(visible)) return;
+        options.showCodeLanguage = Boolean(visible);
+        if (previewing) api.setPreview(true);
+      },
       setToolbar(visible) {
         if (!alive) return;
         toolbar.classList.add("byVIEWreveal");
@@ -3656,6 +3664,7 @@
           global.byMDviewer(preview, source, {
             baseURL: documentURL,
             dialect: options.dialect,
+            showCodeLanguage: options.showCodeLanguage,
             sourceType: "text",
             toolbar: false,
             animations: options.animations,

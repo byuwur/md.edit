@@ -78,6 +78,8 @@ export type Value = string | URLSource | HTMLElement | null;
 export interface Options {
   /** @default "gfm" */
   dialect?: "gfm" | "commonmark";
+  /** Show the language declared on fenced code in Preview. @default true */
+  showCodeLanguage?: boolean;
   /** Treat URL-shaped strings as literal content. */
   sourceType?: "auto" | "text";
   /** @default "clean" */
@@ -140,6 +142,7 @@ export interface Controller {
   setMarkdown(value: string): void;
   setSyntaxMode(mode: Syntax): void;
   setDialect(dialect: "gfm" | "commonmark"): void;
+  setShowCodeLanguage(visible: boolean): void;
   setToolbar(visible: boolean): void;
   setControls(changes: Pick<Options, "controlsCompact" | "credits" | "toolbarToggle" | "syntaxSelect" | "previewToggle" | "themeToggle" | "fontSizeControls" | "paletteSelect" | "statusBar">): void;
   setPreview(visible: boolean): void;
