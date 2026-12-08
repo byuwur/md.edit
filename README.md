@@ -516,6 +516,8 @@ The translated sample documents and language names live only in `index.html`. Th
 
 The editor defaults to GitHub Flavored Markdown. `editor.setDialect("commonmark")` switches the current document to core syntax and disables the table, checklist, and strikethrough commands. Switching back to `"gfm"` restores them. Source, selection, and undo history survive the switch. The playground remembers the dialect and code-language preference across visits.
 
+Choose **Details** to wrap a selection in a collapsible README section. Type over the selected summary to name it, then open Preview to expand or collapse it. Both dialects follow MD.view’s supported HTML rules. Full-document Preview also resolves reference definitions, nested lists, and relative links and images in fetched READMEs. Use `editor.setShowCodeLanguage(false)` to hide fence labels.
+
 Dialect switching and code-language labels require MD.view 4 or newer. With an older companion, the editor keeps its existing GFM editing behavior. The local playground server loads the sibling MD.view checkout.
 
 Visual editing supports ATX headings, emphasis/strike, ordinary code spans, flat lists and checklists, single-level quotes, links, image descriptions, GFM tables, fences, and dividers. Tables can be inserted with 1-100 data rows and 1-20 columns. Source editing preserves other constructs.

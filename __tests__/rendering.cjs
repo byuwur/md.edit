@@ -112,6 +112,26 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     assert.equal(await page.locator(".byEDpreview").getByText("Check the examples.", { exact: true }).count(), 1);
   });
 
+  await t.test("Details wraps the selected source in one undoable edit", async () => {
+    const result = await page.evaluate(() => {
+      const source = "Title\r\n\r\n**selected**";
+      const editor = byMDeditor(root, source, { syntax: "source", language: "en" });
+      editor.setSelection(source.indexOf("**"), source.length);
+      root.querySelector('[data-command="details"]').click();
+      const value = editor.getMarkdown(), selection = editor.getSelection();
+      const summary = value.slice(selection.anchor, selection.focus);
+      editor.setPreview(true);
+      const rendered = !!root.querySelector(".byEDpreview details > summary") && !!root.querySelector(".byEDpreview details strong");
+      editor.setPreview(false);
+      editor.command("undo");
+      return [value, summary, rendered, editor.getMarkdown()];
+    });
+    assert.equal(result[0], "Title\r\n\r\n<details>\r\n<summary>Details</summary>\r\n\r\n**selected**\r\n\r\n</details>\r\n\r\n");
+    assert.equal(result[1], "Details");
+    if (await page.evaluate(() => !!byMDviewer.dialects)) assert.equal(result[2], true);
+    assert.equal(result[3], "Title\r\n\r\n**selected**");
+  });
+
   await t.test("typing replaces only the selected occurrence in every editing mode", async () => {
     const rows = ["# same", "> same", "- same", "1. same", "- [x] same", "**outer __same__ tail** and *same*", "~~same~~ and `same`", "[same](url)", "", "| A | B |", "| --- | --- |", "| same | same |", "", "~~~js", "same", "~~~", "", "same"];
     const source = rows.join("\r\n");

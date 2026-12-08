@@ -64,7 +64,7 @@ export type Language = "auto" | "en" | "es" | "pt" | "fr" | "de" | "it" | "ja" |
 
 export type Syntax = "no-code" | "clean" | "assisted" | "source";
 export type ImageSize = "default" | "original" | "xs" | "small" | "regular" | "large" | "xl";
-export type Tool = "heading" | "bold" | "italic" | "strikethrough" | "inlineCode" | "bulletList" | "orderedList" | "checklist" | "link" | "image" | "table" | "codeBlock" | "blockquote" | "horizontalRule" | "undo" | "redo";
+export type Tool = "heading" | "bold" | "italic" | "strikethrough" | "inlineCode" | "bulletList" | "orderedList" | "checklist" | "link" | "image" | "table" | "codeBlock" | "blockquote" | "details" | "horizontalRule" | "undo" | "redo";
 export type Command = Tool | "paragraph" | "imageSize" | "codeLanguage" | "tableRowAbove" | "tableRowBelow" | "tableRowRemove" | "tableColumnLeft" | "tableColumnRight" | "tableColumnRemove";
 export interface Measurement {
   operation: "parse" | "patch" | "highlight" | "edit" | "selection" | "preview";

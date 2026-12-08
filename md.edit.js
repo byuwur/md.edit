@@ -33,6 +33,7 @@
     ["table", "table"],
     ["codeBlock", "file-code"],
     ["blockquote", "quote-left"],
+    ["details", "caret-down"],
     ["horizontalRule", "minus"]
   ];
   const shortcutKeys = { bold: "B", italic: "I", undo: "Z", redo: "Shift + Z" };
@@ -267,6 +268,7 @@
       table: "Table",
       codeBlock: "Code block",
       blockquote: "Quote",
+      details: "Details",
       horizontalRule: "Divider",
       readOnlyBlock: "Edit this block in Source mode.",
       completeTask: "Complete {task}",
@@ -362,6 +364,7 @@
       table: "Tabla",
       codeBlock: "Bloque de código",
       blockquote: "Cita",
+      details: "Detalles",
       horizontalRule: "Separador",
       readOnlyBlock: "Edita este bloque en el modo Fuente.",
       completeTask: "Completar {task}",
@@ -457,6 +460,7 @@
       table: "Tabela",
       codeBlock: "Bloco de código",
       blockquote: "Citação",
+      details: "Detalhes",
       horizontalRule: "Divisor",
       readOnlyBlock: "Edite este bloco no modo Fonte.",
       completeTask: "Concluir {task}",
@@ -552,6 +556,7 @@
       table: "Tableau",
       codeBlock: "Bloc de code",
       blockquote: "Citation",
+      details: "Détails",
       horizontalRule: "Séparateur",
       readOnlyBlock: "Modifiez ce bloc en mode Source.",
       completeTask: "Terminer {task}",
@@ -647,6 +652,7 @@
       table: "Tabelle",
       codeBlock: "Codeblock",
       blockquote: "Zitat",
+      details: "Details",
       horizontalRule: "Trennlinie",
       readOnlyBlock: "Bearbeite diesen Block im Quelltextmodus.",
       completeTask: "{task} abschließen",
@@ -742,6 +748,7 @@
       table: "Tabella",
       codeBlock: "Blocco di codice",
       blockquote: "Citazione",
+      details: "Dettagli",
       horizontalRule: "Separatore",
       readOnlyBlock: "Modifica questo blocco in modalità Sorgente.",
       completeTask: "Completa {task}",
@@ -837,6 +844,7 @@
       table: "表",
       codeBlock: "コードブロック",
       blockquote: "引用",
+      details: "詳細",
       horizontalRule: "区切り線",
       readOnlyBlock: "このブロックはソースモードで編集できます。",
       completeTask: "「{task}」を完了",
@@ -932,6 +940,7 @@
       table: "表格",
       codeBlock: "代码块",
       blockquote: "引用",
+      details: "详情",
       horizontalRule: "分隔线",
       readOnlyBlock: "请在源码模式下编辑此块。",
       completeTask: "完成{task}",
@@ -2918,16 +2927,23 @@
         const marker = "`".repeat(Math.max(3, ...runs.map((length) => length + 1)));
         return insertBlock(`${marker}${String(value || "").replace(/[^\w+#.-]/g, "")}${eol}${body}${eol}${marker}`, from, to, name);
       }
+      if (name === "details") {
+        const start = "<details>" + eol + "<summary>";
+        const label = languageText.details;
+        const block = start + label + "</summary>" + eol + eol + source.slice(from, to) + eol + eol + "</details>";
+        return insertBlock(block, from, to, name, start.length, label.length);
+      }
       if (name === "horizontalRule") return insertBlock("---", from, to, name);
       return false;
     };
     // Insert a block with surrounding Markdown line boundaries while preserving the document's newline style.
-    const insertBlock = (value, from, to, name) => {
+    const insertBlock = (value, from, to, name, selectFrom = 0, selectLength = value.length) => {
       const left = source.slice(Math.max(0, from - 4), from).replace(/\r\n?/g, "\n"),
         right = source.slice(to, to + 4).replace(/\r\n?/g, "\n");
       const before = from ? eol.repeat(Math.max(0, 2 - left.match(/\n*$/)[0].length)) : "";
       const after = eol.repeat(Math.max(0, 2 - right.match(/^\n*/)[0].length));
-      return change(from, to, before + value + after, { anchor: from + before.length, focus: from + before.length + value.length }, name);
+      const anchor = from + before.length + selectFrom;
+      return change(from, to, before + value + after, { anchor, focus: anchor + selectLength }, name);
     };
     // Own one insertion dialog at a time and retain the source selection while focus is inside it.
     const openDialog = (name) => {
