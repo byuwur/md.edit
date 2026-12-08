@@ -1280,7 +1280,6 @@
       parent.appendChild(result);
       return result;
     };
-    bar.appendChild(info);
     const toggle = button("formatting", "sliders", () => api.setToolbar(toolbar.hidden), bar);
     toggle.dataset.control = "toolbar";
     const picker = node("select", "byEDselect");
@@ -1323,7 +1322,7 @@
       palettePicker.value = palette;
     };
     listen(palettePicker, "change", () => api.setPalette(palettePicker.value));
-    controls.append(palettePicker);
+    controls.append(info, palettePicker);
     const previewButton = button("preview", "eye", () => api.setPreview(!previewing), controls);
     previewButton.setAttribute("aria-pressed", "false");
     const themeButton = createThemeButton();
@@ -3649,9 +3648,9 @@
           control.hidden = !options[name];
         }
         if (palettePicker.hidden) palettePicker.remove();
-        else if (palettePicker.parentNode !== controls) controls.prepend(palettePicker);
-        controls.hidden = palettePicker.hidden && previewButton.hidden && themeButton.hidden && sizes.hidden;
-        bar.hidden = info.hidden && toggle.hidden && picker.hidden && controls.hidden;
+        else if (palettePicker.parentNode !== controls) info.after(palettePicker);
+        controls.hidden = info.hidden && palettePicker.hidden && previewButton.hidden && themeButton.hidden && sizes.hidden;
+        bar.hidden = toggle.hidden && picker.hidden && controls.hidden;
       },
       // Render the actual MD viewer on demand; returning to editing restores its saved selection.
       setPreview(visible) {
