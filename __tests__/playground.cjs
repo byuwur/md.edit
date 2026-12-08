@@ -82,6 +82,21 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
   const credits = editor.locator(".byEDcredits");
   assert.equal(await credits.innerText(), `MD.edit · v${await page.evaluate(() => byMDeditor.VERSION)} · @byUwUr`);
   await page.locator("#viewer-settings > summary").click();
+  const dialect = page.getByLabel("Markdown dialect");
+  const showLanguage = page.getByRole("switch", { name: "Show language on code blocks in Preview" });
+  if (await page.evaluate(() => !!byMDviewer.dialects)) {
+    await dialect.selectOption("commonmark");
+    await showLanguage.uncheck();
+    await page.reload();
+    await page.locator("#editor.byMDeditor").waitFor();
+    await page.locator("#viewer-settings").evaluate((group) => { group.open = true; });
+    assert.equal(await dialect.inputValue(), "commonmark");
+    assert.equal(await showLanguage.isChecked(), false);
+    assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).showCodeLanguage, false);
+    assert.equal(await editor.locator('[data-command="table"]').isDisabled(), true);
+    await dialect.selectOption("gfm");
+    await showLanguage.check();
+  }
   const creditsToggle = page.getByRole("switch", { name: "Credits", exact: true });
   assert.equal(await creditsToggle.isChecked(), true);
   await creditsToggle.uncheck();
