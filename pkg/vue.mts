@@ -16,6 +16,7 @@ type ViewComponent = new () => ComponentPublicInstance<Props> & { readonly insta
 
 const MDedit: ViewComponent = defineComponent({
   name: "MDedit",
+  model: { prop: "modelValue", event: "update:modelValue" },
   props: ["modelValue", "value", "defaultValue", "options"],
   emits: ["ready", "error", "change", "update:modelValue"],
   setup(props, { emit, expose }) {

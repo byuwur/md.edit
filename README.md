@@ -60,13 +60,26 @@ Allow the script and style origins in your CSP. Authorize inline initialization 
 
 ### npm and frameworks
 
-In an existing project, install the package and use the file shown for your framework.
+Use plain JavaScript, a web component or an adapter for React, Vue, Svelte, Angular or Solid.
 
 ```sh
 npm install @byuwur/md.edit
 ```
 
 The examples import the base stylesheet. Add `@byuwur/md.edit/themes.css` for optional palettes. The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library’s classic global.
+
+| Entry                                 | Verified consumer versions                                               |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| Vanilla JS and native custom elements | Modern browsers with ES modules and top-level await. No framework peer.  |
+| React                                 | 16.8.0 through 19.x (hooks)                                              |
+| Vue                                   | 2.7.16, or 3.2.38 through 3.x (Markdown model binding and undo)          |
+| Svelte                                | 5.59.0 through 5.x (component source and compiled client/server entries) |
+| Solid                                 | 1.5.0 through 1.x (typed package exports)                                |
+| Angular core and forms                | 21.2.26 through 22.x (partially compiled with Angular 21.2.26)           |
+
+Optional peers use minimum versions only. Check the table for Vue 3 compatibility. Solid 2.0.5 lacks the required exports. TypeScript consumers need a resolver that understands package exports and `.d.mts`. The early React, Vue and Solid boundaries were checked with TypeScript 4.7.4 and NodeNext resolution. Preact/compat, Next.js, Nuxt, SvelteKit and Astro are application recipes.
+
+The npm entry depends on MD.view for preview and visual modes. In a classic-script host, source mode can run with MD.edit alone. Load CODE.view when you want highlighted fences.
 
 MD.view installs with the editor. React uses `value` and `onChange`, Vue supports `v-model`, Svelte supports `bind:value`, and Angular supports `FormControl`. Reflected user edits keep the active document. Changing an initialization-only setting or loading a new URL can recreate the native editor and reset undo history.
 
