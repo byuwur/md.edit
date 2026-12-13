@@ -1,6 +1,6 @@
 {
   "name": "@byuwur/md.edit",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Edit Markdown visually or as source and preview the result.",
   "keywords": [
     "markdown-editor",
