@@ -25,13 +25,13 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   // Optional icon glyphs do not participate in source/history checks.
   await page.route("**/*", (route) => (route.request().url().endsWith("fontawesome.min.css") ? route.fulfill({ body: "", contentType: "text/css" }) : route.abort()));
   // ===== BROWSER FIXTURE =====
-  await page.setContent(
-    /* HTML */ `<!doctype html>
-      <html lang="en">
-        <meta charset="UTF-8" />
-        <div id="viewer"></div>
-      </html>`
-  );
+  await page.setContent(/* HTML */ `
+    <!doctype html>
+    <html lang="en">
+      <meta charset="UTF-8" />
+      <div id="viewer"></div>
+    </html>
+  `);
   // Exercise the real published companion APIs, checked out beside the editor in CI.
   await page.addStyleTag({ path: path.join(__dirname, "../../md.view/md.css") });
   await page.addScriptTag({ path: path.join(__dirname, "../../md.view/md.js") });
@@ -45,10 +45,17 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
 
   // ===== RENDERING BEHAVIOR =====
   await t.test("dialect changes preserve Markdown, selection and undo across editing and Preview", async () => {
-    if (!await page.evaluate(() => byMDviewer.dialects?.includes("commonmark"))) {
-      assert.equal(await page.evaluate(() => {
-        try { byMDeditor(root, "x", { dialect: "commonmark" }); } catch (error) { return error.message.includes("dialect support"); }
-      }), true);
+    if (!(await page.evaluate(() => byMDviewer.dialects?.includes("commonmark")))) {
+      assert.equal(
+        await page.evaluate(() => {
+          try {
+            byMDeditor(root, "x", { dialect: "commonmark" });
+          } catch (error) {
+            return error.message.includes("dialect support");
+          }
+        }),
+        true
+      );
       return;
     }
     const source = ["~~old~~ www.example.org", "", "- [x] ready", "", "A | B", "--- | ---", "1 | 2", "", "```js", "run();", "```"].join("\r\n");
@@ -61,12 +68,12 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       const before = features();
       editor.setSelection(5, 2);
       editor.command("bold");
-      const edited = editor.getMarkdown(), selection = editor.getSelection();
+      const edited = editor.getMarkdown(),
+        selection = editor.getSelection();
       editor.setDialect("commonmark");
       const preserved = JSON.stringify(editor.getSelection()) === JSON.stringify(selection);
       const core = features();
-      const disabled = ["strikethrough", "checklist", "table"].every((name) =>
-        root.querySelector('[data-command="' + name + '"]').disabled && editor.command(name) === false);
+      const disabled = ["strikethrough", "checklist", "table"].every((name) => root.querySelector('[data-command="' + name + '"]').disabled && editor.command(name) === false);
       editor.setPreview(true);
       const corePreview = !preview.querySelector("del,table,input[type=checkbox],a");
       editor.setDialect("gfm");
@@ -79,8 +86,7 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       editor.command("undo");
       return { before, core, disabled, corePreview, gfmPreview, hidden, preserved, unchanged, undo: editor.getMarkdown() === source };
     }, source);
-    assert.deepEqual(result, { before: [true, true, true, true], core: [false, false, false, false], disabled: true,
-      corePreview: true, gfmPreview: true, hidden: true, preserved: true, unchanged: true, undo: true });
+    assert.deepEqual(result, { before: [true, true, true, true], core: [false, false, false, false], disabled: true, corePreview: true, gfmPreview: true, hidden: true, preserved: true, unchanged: true, undo: true });
   });
 
   await t.test("toggling a No-code task preserves nested task text and creates one edit per toggle", async () => {
@@ -118,7 +124,8 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       const editor = byMDeditor(root, source, { syntax: "source", language: "en" });
       editor.setSelection(source.indexOf("**"), source.length);
       root.querySelector('[data-command="details"]').click();
-      const value = editor.getMarkdown(), selection = editor.getSelection();
+      const value = editor.getMarkdown(),
+        selection = editor.getSelection();
       const summary = value.slice(selection.anchor, selection.focus);
       editor.setPreview(true);
       const rendered = !!root.querySelector(".byEDpreview details > summary") && !!root.querySelector(".byEDpreview details strong");
@@ -133,12 +140,34 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   });
 
   await t.test("typing replaces only the selected occurrence in every editing mode", async () => {
-    const rows = ["# same", "> same", "- same", "1. same", "- [x] same", "**outer __same__ tail** and *same*", "~~same~~ and `same`", "[same](url)", "", "| A | B |", "| --- | --- |", "| same | same |", "", "~~~js", "same", "~~~", "", "same"];
+    const rows = [
+      "# same",
+      "> same",
+      "- same",
+      "1. same",
+      "- [x] same",
+      "**outer __same__ tail** and *same*",
+      "~~same~~ and `same`",
+      "[same](url)",
+      "",
+      "| A | B |",
+      "| --- | --- |",
+      "| same | same |",
+      "",
+      "~~~js",
+      "same",
+      "~~~",
+      "",
+      "same"
+    ];
     const source = rows.join("\r\n");
     for (const syntax of ["no-code", "clean", "assisted", "source"]) {
-      await page.evaluate(({ source, syntax }) => {
-        window.editor = byMDeditor(root, source, { syntax, animations: false });
-      }, { source, syntax });
+      await page.evaluate(
+        ({ source, syntax }) => {
+          window.editor = byMDeditor(root, source, { syntax, animations: false });
+        },
+        { source, syntax }
+      );
       for (const { index } of source.matchAll(/same/g)) {
         await page.evaluate((start) => editor.setSelection(start + 3, start + 1), index);
         await page.keyboard.insertText("X");
@@ -152,13 +181,23 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
 
   await t.test("inline styles toggle empty pairs, selected text and the caret in every mode", async () => {
     for (const syntax of ["source", "assisted", "clean", "no-code"]) {
-      for (const [name, marker] of [["bold", "**"], ["italic", "*"], ["strikethrough", "~~"]]) {
+      for (const [name, marker] of [
+        ["bold", "**"],
+        ["italic", "*"],
+        ["strikethrough", "~~"]
+      ]) {
         const button = page.locator('[data-command="' + name + '"]');
-        for (const [source, at] of [["", 0], ["alpha beta", 6]]) {
-          await page.evaluate(({ source, syntax, at }) => {
-            window.editor = byMDeditor(root, source, { syntax, animations: false });
-            editor.setSelection(at);
-          }, { source, syntax, at });
+        for (const [source, at] of [
+          ["", 0],
+          ["alpha beta", 6]
+        ]) {
+          await page.evaluate(
+            ({ source, syntax, at }) => {
+              window.editor = byMDeditor(root, source, { syntax, animations: false });
+              editor.setSelection(at);
+            },
+            { source, syntax, at }
+          );
           const paired = source.slice(0, at) + marker.repeat(2) + source.slice(at);
           const message = [syntax, name, source].join(" ");
           await button.click();
@@ -171,23 +210,27 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
           await page.keyboard.insertText("Hi");
           assert.equal(await page.evaluate(() => editor.getMarkdown()), source.slice(0, at) + marker + "Hi" + marker + source.slice(at), message);
         }
-        const test = await page.evaluate(({ syntax, marker, name }) => {
-          const editor = byMDeditor(root, "one word", { syntax, animations: false });
-          editor.setSelection(8, 4);
-          editor.command(name);
-          const formatted = editor.getMarkdown();
-          editor.command(name);
-          const plain = editor.getMarkdown(), direction = editor.getSelection();
-          editor.setMarkdown("left " + marker + "word" + marker + " right");
-          editor.setSelection(5 + marker.length + 2);
-          editor.command(name);
-          const caret = editor.getMarkdown();
-          editor.setMarkdown("left " + marker.repeat(2) + " right");
-          editor.setSelection(5 + marker.length);
-          editor.command(name);
-          return [formatted, plain, direction, caret, editor.getMarkdown()];
-        }, { syntax, marker, name });
-        assert.deepEqual(test, ["one " + marker + "word" + marker, "one word", {anchor: 8, focus: 4}, "left word right", "left  right"], syntax + " " + name);
+        const test = await page.evaluate(
+          ({ syntax, marker, name }) => {
+            const editor = byMDeditor(root, "one word", { syntax, animations: false });
+            editor.setSelection(8, 4);
+            editor.command(name);
+            const formatted = editor.getMarkdown();
+            editor.command(name);
+            const plain = editor.getMarkdown(),
+              direction = editor.getSelection();
+            editor.setMarkdown("left " + marker + "word" + marker + " right");
+            editor.setSelection(5 + marker.length + 2);
+            editor.command(name);
+            const caret = editor.getMarkdown();
+            editor.setMarkdown("left " + marker.repeat(2) + " right");
+            editor.setSelection(5 + marker.length);
+            editor.command(name);
+            return [formatted, plain, direction, caret, editor.getMarkdown()];
+          },
+          { syntax, marker, name }
+        );
+        assert.deepEqual(test, ["one " + marker + "word" + marker, "one word", { anchor: 8, focus: 4 }, "left word right", "left  right"], syntax + " " + name);
       }
     }
   });
@@ -197,8 +240,11 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
       const rows = await page.evaluate((syntax) => {
         const editor = byMDeditor(root, "", { syntax, animations: false });
         return [
-          ["**cat dog**", "dog", "bold"], ["*word*", "or", "italic"], ["~~word~~", "or", "strikethrough"],
-          ["**one _two_ three**", "wo", "bold"], ["**outer __inner__ tail**", "nn", "bold"]
+          ["**cat dog**", "dog", "bold"],
+          ["*word*", "or", "italic"],
+          ["~~word~~", "or", "strikethrough"],
+          ["**one _two_ three**", "wo", "bold"],
+          ["**outer __inner__ tail**", "nn", "bold"]
         ].map(([source, part, name]) => {
           editor.setMarkdown(source);
           const start = source.indexOf(part);
@@ -214,19 +260,31 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
           return [value, editor.getMarkdown() === source];
         });
       }, syntax);
-      assert.deepEqual(rows, [["**cat** dog", true], ["*w*or*d*", true], ["~~w~~or~~d~~", true],
-        ["**one _t_**_wo_ **three**", true], ["**outer inner tail**", true]], syntax);
+      assert.deepEqual(
+        rows,
+        [
+          ["**cat** dog", true],
+          ["*w*or*d*", true],
+          ["~~w~~or~~d~~", true],
+          ["**one _t_**_wo_ **three**", true],
+          ["**outer inner tail**", true]
+        ],
+        syntax
+      );
     }
   });
 
   await t.test("formatting and resizing commands use the current nested span, image, cell or paragraph", async () => {
     const source = ["prefix **outer __inner__ tail** and **inner**", "![A](a)<!-- bymd:size=small --> ![A](b)<!-- bymd:size=small -->", "", "| A | B |", "| --- | --- |", "| same | same |", "", "first", "second"].join("\r\n");
     for (const syntax of ["no-code", "clean", "assisted", "source"]) {
-      await page.evaluate(({ source, syntax }) => {
-        window.editor = byMDeditor(root, source, { syntax, animations: false });
-        editor.setSelection(source.indexOf("inner") + 2);
-        editor.command("bold");
-      }, { source, syntax });
+      await page.evaluate(
+        ({ source, syntax }) => {
+          window.editor = byMDeditor(root, source, { syntax, animations: false });
+          editor.setSelection(source.indexOf("inner") + 2);
+          editor.command("bold");
+        },
+        { source, syntax }
+      );
       assert.equal(await page.evaluate(() => editor.getMarkdown()), source.replace("__inner__", "inner"), syntax);
       // Type earlier on the same line, then resize the second image after its offsets have moved.
       const images = "start " + source.slice(source.indexOf("![A]"));
@@ -257,10 +315,13 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   await t.test("controls and hidden No-code boundaries keep edits in their owning block", async () => {
     const source = ["before **one** gap **two** end", "- [ ] task", "  - [ ] nested", "~~~js", "~~~", "after"].join("\r\n");
     for (const syntax of ["no-code", "clean", "assisted"]) {
-      await page.evaluate(({ source, syntax }) => {
-        window.editor = byMDeditor(root, source, { syntax, animations: false });
-        editor.setSelection(source.indexOf("one") + 1);
-      }, { source, syntax });
+      await page.evaluate(
+        ({ source, syntax }) => {
+          window.editor = byMDeditor(root, source, { syntax, animations: false });
+          editor.setSelection(source.indexOf("one") + 1);
+        },
+        { source, syntax }
+      );
       const task = page.locator(".byEDtask").first();
       await task.press("Control+b");
       assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
@@ -283,36 +344,39 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
   });
 
-  if (engine === "chromium") await t.test("native IME commits at the original caret or selection in every mode", async () => {
-    const cdp = await page.context().newCDPSession(page);
-    const source = "one **aaa**\r\ntwo **aaa**\r\nend";
-    const first = source.indexOf("aaa") + 1;
-    try {
-      for (const syntax of ["no-code", "clean", "assisted", "source"]) {
-        for (const last of [first, source.lastIndexOf("aaa") + 2]) {
-          await page.evaluate(({ source, syntax, first, last }) => {
-            window.changes = [];
-            window.editor = byMDeditor(root, source, { syntax, animations: false, onChange: (text) => changes.push(text) });
-            editor.setSelection(last, first);
-            window.neighbor = root.querySelector(".byEDline:last-child");
-          }, { source, syntax, first, last });
-          await cdp.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
-          assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
-          await cdp.send("Input.insertText", { text: "a" });
-          const expected = source.slice(0, first) + "a" + source.slice(last);
-          assert.deepEqual(await page.evaluate(() => [editor.getMarkdown(), changes, editor.getSelection()]),
-            [expected, [expected], { anchor: first + 1, focus: first + 1 }], syntax);
-          if (syntax !== "source") assert.equal(await page.evaluate(() => neighbor.isConnected), true);
-          await page.evaluate(() => editor.command("undo"));
-          assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
-          await page.evaluate(() => editor.command("redo"));
-          assert.equal(await page.evaluate(() => editor.getMarkdown()), expected);
+  if (engine === "chromium")
+    await t.test("native IME commits at the original caret or selection in every mode", async () => {
+      const cdp = await page.context().newCDPSession(page);
+      const source = "one **aaa**\r\ntwo **aaa**\r\nend";
+      const first = source.indexOf("aaa") + 1;
+      try {
+        for (const syntax of ["no-code", "clean", "assisted", "source"]) {
+          for (const last of [first, source.lastIndexOf("aaa") + 2]) {
+            await page.evaluate(
+              ({ source, syntax, first, last }) => {
+                window.changes = [];
+                window.editor = byMDeditor(root, source, { syntax, animations: false, onChange: (text) => changes.push(text) });
+                editor.setSelection(last, first);
+                window.neighbor = root.querySelector(".byEDline:last-child");
+              },
+              { source, syntax, first, last }
+            );
+            await cdp.send("Input.imeSetComposition", { text: "a", selectionStart: 1, selectionEnd: 1 });
+            assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+            await cdp.send("Input.insertText", { text: "a" });
+            const expected = source.slice(0, first) + "a" + source.slice(last);
+            assert.deepEqual(await page.evaluate(() => [editor.getMarkdown(), changes, editor.getSelection()]), [expected, [expected], { anchor: first + 1, focus: first + 1 }], syntax);
+            if (syntax !== "source") assert.equal(await page.evaluate(() => neighbor.isConnected), true);
+            await page.evaluate(() => editor.command("undo"));
+            assert.equal(await page.evaluate(() => editor.getMarkdown()), source);
+            await page.evaluate(() => editor.command("redo"));
+            assert.equal(await page.evaluate(() => editor.getMarkdown()), expected);
+          }
         }
+      } finally {
+        await cdp.detach();
       }
-    } finally {
-      await cdp.detach();
-    }
-  });
+    });
 
   await t.test("both toolbar rows stay together when the page or editor scrolls", async () => {
     const result = await page.evaluate(() => {

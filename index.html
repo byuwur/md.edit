@@ -69,15 +69,27 @@
     <a class="visually-hidden-focusable position-absolute top-0 start-0 p-3 z-3 bg-body-tertiary link-body-emphasis" href="#playground">Skip to playground</a>
     <header class="border-bottom">
       <nav class="navbar navbar-expand-md site-width container-fluid" aria-label="Main navigation">
-        <a class="navbar-brand fs-6 fw-semibold" href="#"><span class="brand-mark d-inline-flex align-items-center justify-content-center me-2 font-monospace fs-6 fw-bold" aria-hidden="true">md↑</span>MD.edit</a>
+        <a class="navbar-brand fs-6 fw-semibold" href="#">
+          <span class="brand-mark d-inline-flex align-items-center justify-content-center me-2 font-monospace fs-6 fw-bold" aria-hidden="true">md↑</span>
+          MD.edit
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-menu" aria-controls="site-menu" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="site-menu">
           <div class="navbar-nav ms-auto align-items-md-center gap-md-2">
             <a class="nav-link" href="#playground">Playground</a>
             <a class="nav-link" href="#get-started">Get started</a>
-            <a class="nav-link" href="https://github.com/byuwur/md.edit#readme">Docs <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
-            <a class="btn px-3 btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit"><i class="fa-brands fa-github me-1" aria-hidden="true"></i> GitHub</a>
-            <button id="site-theme" class="btn px-3 btn-outline-secondary fw-semibold" type="button" aria-label="Switch website to light theme"><i class="fa-solid fa-sun me-1" aria-hidden="true"></i> <span>Light</span></button>
+            <a class="nav-link" href="https://github.com/byuwur/md.edit#readme">
+              Docs
+              <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i>
+            </a>
+            <a class="btn px-3 btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit">
+              <i class="fa-brands fa-github me-1" aria-hidden="true"></i>
+              GitHub
+            </a>
+            <button id="site-theme" class="btn px-3 btn-outline-secondary fw-semibold" type="button" aria-label="Switch website to light theme">
+              <i class="fa-solid fa-sun me-1" aria-hidden="true"></i>
+              <span>Light</span>
+            </button>
           </div>
         </div>
       </nav>
@@ -265,18 +277,39 @@
           </details>
           <div id="editor" data-theme="light"></div>
           <div class="metrics row g-0 bg-body-tertiary border-top" aria-label="Markdown source statistics">
-            <div class="metric col-4 p-3"><span class="small font-monospace text-body-secondary d-block mb-2">Source size</span><span id="source-size" class="font-monospace"></span></div>
-            <div class="metric col-4 p-3"><span class="small font-monospace text-body-secondary d-block mb-2">Lines</span><span id="source-lines" class="font-monospace"></span></div>
-            <div class="metric col-4 p-3"><span class="small font-monospace text-body-secondary d-block mb-2">Characters</span><span id="source-characters" class="font-monospace"></span></div>
+            <div class="metric col-4 p-3">
+              <span class="small font-monospace text-body-secondary d-block mb-2">Source size</span>
+              <span id="source-size" class="font-monospace"></span>
+            </div>
+            <div class="metric col-4 p-3">
+              <span class="small font-monospace text-body-secondary d-block mb-2">Lines</span>
+              <span id="source-lines" class="font-monospace"></span>
+            </div>
+            <div class="metric col-4 p-3">
+              <span class="small font-monospace text-body-secondary d-block mb-2">Characters</span>
+              <span id="source-characters" class="font-monospace"></span>
+            </div>
           </div>
         </div>
         <div class="actions d-flex flex-wrap align-items-center gap-2 py-4">
           <span class="small font-monospace text-body-secondary me-2">Try it!</span>
-          <button id="open-file" class="btn btn-outline-secondary fw-semibold" type="button"><i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i> Upload your file</button>
+          <button id="open-file" class="btn btn-outline-secondary fw-semibold" type="button">
+            <i class="fa-solid fa-folder-open me-1" aria-hidden="true"></i>
+            Upload your file
+          </button>
           <input id="file" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown" hidden />
-          <button id="download" class="btn btn-outline-secondary fw-semibold" type="button"><i class="fa-solid fa-download me-1" aria-hidden="true"></i> Download Markdown</button>
-          <button id="print" class="btn btn-outline-secondary fw-semibold" type="button"><i class="fa-solid fa-print me-1" aria-hidden="true"></i> Print / PDF</button>
-          <button id="reset" class="btn btn-outline-secondary fw-semibold" type="button"><i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i> Restore sample</button>
+          <button id="download" class="btn btn-outline-secondary fw-semibold" type="button">
+            <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
+            Download Markdown
+          </button>
+          <button id="print" class="btn btn-outline-secondary fw-semibold" type="button">
+            <i class="fa-solid fa-print me-1" aria-hidden="true"></i>
+            Print / PDF
+          </button>
+          <button id="reset" class="btn btn-outline-secondary fw-semibold" type="button">
+            <i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>
+            Restore sample
+          </button>
           <span id="feedback" class="small font-monospace text-body-secondary ms-auto" role="status" aria-live="polite"></span>
         </div>
         <div class="source-output position-relative mb-4">
@@ -286,7 +319,8 @@
             <textarea id="markdown-output" class="form-control font-monospace d-block w-100 border-0 px-4 py-3 bg-body" readonly spellcheck="false"></textarea>
           </details>
           <button id="copy-markdown" class="copy-button btn btn-sm px-3 btn-outline-secondary fw-semibold position-absolute" type="button" aria-label="Copy Markdown" aria-describedby="markdown-copy-feedback">
-            <i class="fa-solid fa-copy me-1" aria-hidden="true"></i> <span aria-live="polite">Copy</span>
+            <i class="fa-solid fa-copy me-1" aria-hidden="true"></i>
+            <span aria-live="polite">Copy</span>
           </button>
           <span id="markdown-copy-feedback" class="visually-hidden" role="status"></span>
         </div>
@@ -297,25 +331,49 @@
           <fieldset class="starter-list m-0">
             <legend class="visually-hidden">Starter framework</legend>
             <input class="btn-check" type="radio" name="starter" id="starter-html" value="html" data-file="md.edit.html" aria-controls="integration-code" checked />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-html"><i class="fa-brands fa-html5" aria-hidden="true"></i> HTML</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-html">
+              <i class="fa-brands fa-html5" aria-hidden="true"></i>
+              HTML
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-vanilla" value="vanilla" data-file="src/main.js" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-vanilla"><i class="fa-brands fa-js" aria-hidden="true"></i> Vanilla JS</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-vanilla">
+              <i class="fa-brands fa-js" aria-hidden="true"></i>
+              Vanilla JS
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-react" value="react" data-file="src/App.jsx" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-react"><i class="fa-brands fa-react" aria-hidden="true"></i> React</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-react">
+              <i class="fa-brands fa-react" aria-hidden="true"></i>
+              React
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-angular" value="angular" data-file="src/main.ts" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-angular"><i class="fa-brands fa-angular" aria-hidden="true"></i> Angular</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-angular">
+              <i class="fa-brands fa-angular" aria-hidden="true"></i>
+              Angular
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-vue" value="vue" data-file="src/App.vue" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-vue"><i class="fa-brands fa-vuejs" aria-hidden="true"></i> Vue</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-vue">
+              <i class="fa-brands fa-vuejs" aria-hidden="true"></i>
+              Vue
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-svelte" value="svelte" data-file="src/App.svelte" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-svelte"><i class="fa-brands fa-svelte" aria-hidden="true"></i> Svelte</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-svelte">
+              <i class="fa-brands fa-svelte" aria-hidden="true"></i>
+              Svelte
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-solid" value="solid" data-file="src/App.jsx" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-solid"><img src="https://github.com/solidjs.png?size=48" width="16" height="16" alt="" loading="lazy" /> Solid</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-solid">
+              <img src="https://github.com/solidjs.png?size=48" width="16" height="16" alt="" loading="lazy" />
+              Solid
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-preact" value="preact" data-file="src/app.jsx" aria-controls="integration-code" />
             <label class="btn btn-sm btn-outline-secondary" for="starter-preact"
               ><img src="https://cdn.jsdelivr.net/gh/preactjs/preact-www@f934b07c6929c03bc72701a9c141afdacfed481e/src/assets/app-icon.png" width="16" height="16" alt="" loading="lazy" /> Preact</label
             >
             <input class="btn-check" type="radio" name="starter" id="starter-next" value="next" data-file="app/page.jsx" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-next"><img src="https://assets.vercel.com/image/upload/v1662130559/nextjs/Icon_dark_background.png" width="16" height="16" alt="" loading="lazy" /> Next.js</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-next">
+              <img src="https://assets.vercel.com/image/upload/v1662130559/nextjs/Icon_dark_background.png" width="16" height="16" alt="" loading="lazy" />
+              Next.js
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-nuxt" value="vue" data-file="app/app.vue" aria-controls="integration-code" />
             <label class="btn btn-sm btn-outline-secondary" for="starter-nuxt"
               ><img src="https://cdn.jsdelivr.net/gh/nuxt/nuxt.com@1f83e35d457732b156cc3be1a6f0c726c1496220/public/icon.png" width="16" height="16" alt="" loading="lazy" /> Nuxt</label
@@ -325,7 +383,10 @@
               ><img src="https://cdn.jsdelivr.net/gh/sveltejs/svelte.dev@7fb7bc77f670eab419ca992eccc2b8d7b01138f6/apps/svelte.dev/static/favicon.png" width="16" height="16" alt="" loading="lazy" /> SvelteKit</label
             >
             <input class="btn-check" type="radio" name="starter" id="starter-astro" value="astro" data-file="src/pages/index.astro" aria-controls="integration-code" />
-            <label class="btn btn-sm btn-outline-secondary" for="starter-astro"><img src="https://github.com/withastro.png?size=48" width="16" height="16" alt="" loading="lazy" /> Astro</label>
+            <label class="btn btn-sm btn-outline-secondary" for="starter-astro">
+              <img src="https://github.com/withastro.png?size=48" width="16" height="16" alt="" loading="lazy" />
+              Astro
+            </label>
             <input class="btn-check" type="radio" name="starter" id="starter-element" value="element" data-file="src/main.js" aria-controls="integration-code" />
             <label class="btn btn-sm btn-outline-secondary" for="starter-element"
               ><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@9e5e637a1951c1e27dd06ca7076fb28ced4e8f77/logo/logo_48x48.png" width="16" height="16" alt="" loading="lazy" /> Web Components</label
@@ -338,23 +399,31 @@
           <div class="mb-3">
             <h3 class="h6 mb-2"><a id="latest-release" class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit/releases/latest" target="_blank" rel="noopener">Latest Release</a></h3>
             <div class="d-flex flex-wrap gap-2">
-              <a id="download-release" class="btn btn-sm btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit/releases/latest/download/md.edit.zip"
-                ><i class="fa-solid fa-file-zipper me-1" aria-hidden="true"></i> Download ZIP</a
-              >
-              <a id="download-minified" class="btn btn-sm btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit/releases/latest/download/md.edit.minified.zip"
-                ><i class="fa-solid fa-file-zipper me-1" aria-hidden="true"></i> Minified ZIP</a
-              >
+              <a id="download-release" class="btn btn-sm btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit/releases/latest/download/md.edit.zip">
+                <i class="fa-solid fa-file-zipper me-1" aria-hidden="true"></i>
+                Download ZIP
+              </a>
+              <a id="download-minified" class="btn btn-sm btn-outline-secondary fw-semibold" href="https://github.com/byuwur/md.edit/releases/latest/download/md.edit.minified.zip">
+                <i class="fa-solid fa-file-zipper me-1" aria-hidden="true"></i>
+                Minified ZIP
+              </a>
             </div>
           </div>
           <p id="integration-note" class="text-body-secondary small mb-2"></p>
           <div class="d-flex flex-column align-items-start gap-2">
-            <a class="small link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit#readme" target="_blank" rel="noopener"
-              >Read the full API <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i
-            ></a>
-            <a class="small link-body-emphasis link-offset-2" href="https://www.npmjs.com/package/@byuwur/md.edit" target="_blank" rel="noopener"
-              >NPM @byuwur/md.edit <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i
-            ></a>
-            <p class="text-body-secondary small mb-0">Playground powered by <a class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/spa.js" target="_blank" rel="noopener">SPA.js</a>.</p>
+            <a class="small link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit#readme" target="_blank" rel="noopener">
+              Read the full API
+              <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i>
+            </a>
+            <a class="small link-body-emphasis link-offset-2" href="https://www.npmjs.com/package/@byuwur/md.edit" target="_blank" rel="noopener">
+              NPM @byuwur/md.edit
+              <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i>
+            </a>
+            <p class="text-body-secondary small mb-0">
+              Playground powered by
+              <a class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/spa.js" target="_blank" rel="noopener">SPA.js</a>
+              .
+            </p>
           </div>
         </div>
         <div class="col-lg-9">
@@ -493,8 +562,14 @@ import "@byuwur/md.edit/style.css";
                 <div id="starter-filename" class="small text-body-secondary"></div>
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <button id="copy-integration" class="btn btn-sm px-3 copy-button btn-outline-secondary fw-semibold" type="button"><i class="fa-solid fa-copy me-1" aria-hidden="true"></i> <span aria-live="polite">Copy code</span></button>
-                <button id="download-html" class="btn btn-accent btn-sm px-3 fw-semibold" type="button"><i class="fa-solid fa-download me-1" aria-hidden="true"></i> Download file</button>
+                <button id="copy-integration" class="btn btn-sm px-3 copy-button btn-outline-secondary fw-semibold" type="button">
+                  <i class="fa-solid fa-copy me-1" aria-hidden="true"></i>
+                  <span aria-live="polite">Copy code</span>
+                </button>
+                <button id="download-html" class="btn btn-accent btn-sm px-3 fw-semibold" type="button">
+                  <i class="fa-solid fa-download me-1" aria-hidden="true"></i>
+                  Download file
+                </button>
               </div>
             </div>
             <div id="integration-code" class="integration-code m-0 font-monospace d-block w-100 px-4 py-3 overflow-auto" data-theme="dark" tabindex="0" role="region" aria-label="Starter code"></div>
@@ -556,24 +631,54 @@ import "@byuwur/md.edit/style.css";
     <footer class="site-footer border-top py-4 small">
       <div class="site-width d-flex flex-wrap justify-content-between align-items-center gap-3 container-fluid">
         <p class="m-0">
-          © <span id="year-txt"></span>, Made with <i class="fa-solid fa-heart" role="img" aria-label="love"></i> by
+          ©
+          <span id="year-txt"></span>
+          , Made with
+          <i class="fa-solid fa-heart" role="img" aria-label="love"></i>
+          by
           <a class="link-body-emphasis link-offset-2" href="https://byuwur.co" target="_blank" rel="noopener">BONYUR @byUwUr</a>
         </p>
         <div class="d-flex flex-wrap gap-3">
-          <a class="link-body-emphasis link-offset-2" href="https://byuwur.co/privacy/dotview">Privacy</a> · <a class="link-body-emphasis link-offset-2" href="https://byuwur.co/cookies/dotview">Cookies</a> |
+          <a class="link-body-emphasis link-offset-2" href="https://byuwur.co/privacy/dotview">Privacy</a>
+          ·
+          <a class="link-body-emphasis link-offset-2" href="https://byuwur.co/cookies/dotview">Cookies</a>
+          |
           <a class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit/blob/main/LICENSE">MIT license</a>
-          <a class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit">Source &amp; contributions <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a> |
-          <a class="link-body-emphasis link-offset-2" href="https://streamlabs.com/byuwur">Tip <i class="fa-solid fa-hand-holding-heart ms-1" aria-hidden="true"></i></a>
-          <a class="link-body-emphasis link-offset-2" href="https://github.com/sponsors/byuwur">Sponsor <i class="fa-brands fa-github ms-1" aria-hidden="true"></i></a>
-          <a class="link-body-emphasis link-offset-2" href="https://twitch.tv/byuwur">Subscribe <i class="fa-brands fa-twitch ms-1" aria-hidden="true"></i></a>
-          <a class="link-body-emphasis link-offset-2" href="https://paypal.me/byuwur">Donate <i class="fa-brands fa-paypal ms-1" aria-hidden="true"></i></a>
-          <a class="link-body-emphasis link-offset-2" href="https://ko-fi.com/byuwur">Buy me a pandebono <i class="fa-brands fa-ko-fi ms-1" aria-hidden="true"></i></a>
+          <a class="link-body-emphasis link-offset-2" href="https://github.com/byuwur/md.edit">
+            Source &amp; contributions
+            <i class="fa-solid fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i>
+          </a>
+          |
+          <a class="link-body-emphasis link-offset-2" href="https://streamlabs.com/byuwur">
+            Tip
+            <i class="fa-solid fa-hand-holding-heart ms-1" aria-hidden="true"></i>
+          </a>
+          <a class="link-body-emphasis link-offset-2" href="https://github.com/sponsors/byuwur">
+            Sponsor
+            <i class="fa-brands fa-github ms-1" aria-hidden="true"></i>
+          </a>
+          <a class="link-body-emphasis link-offset-2" href="https://twitch.tv/byuwur">
+            Subscribe
+            <i class="fa-brands fa-twitch ms-1" aria-hidden="true"></i>
+          </a>
+          <a class="link-body-emphasis link-offset-2" href="https://paypal.me/byuwur">
+            Donate
+            <i class="fa-brands fa-paypal ms-1" aria-hidden="true"></i>
+          </a>
+          <a class="link-body-emphasis link-offset-2" href="https://ko-fi.com/byuwur">
+            Buy me a pandebono
+            <i class="fa-brands fa-ko-fi ms-1" aria-hidden="true"></i>
+          </a>
         </div>
       </div>
     </footer>
-    <noscript
-      ><p class="site-width container-fluid">Enable JavaScript to use the playground. The <a href="https://github.com/byuwur/md.edit#readme">README</a> includes integration examples.</p></noscript
-    >
+    <noscript>
+      <p class="site-width container-fluid">
+        Enable JavaScript to use the playground. The
+        <a href="https://github.com/byuwur/md.edit#readme">README</a>
+        includes integration examples.
+      </p>
+    </noscript>
     <style>
       /* ===== FAMILY THEME ===== */
       :root {
@@ -1477,7 +1582,10 @@ import "@byuwur/md.edit/style.css";
                 // GA4 needs an HTTPS document. Drop the parent URL parameters before running the tag.
                 doc.open();
                 owner.contentWindow.history.replaceState(null, "", "/");
-                doc.write(/* HTML */ `<!doctype html>${frameTemplate.innerHTML}`);
+                doc.write(/* HTML */ `
+                  <!doctype html>
+                  ${frameTemplate.innerHTML}
+                `);
                 doc.close();
               } catch {
                 stop(false);
@@ -1498,7 +1606,9 @@ import "@byuwur/md.edit/style.css";
               script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurement;
               owner.contentDocument.head.append(script);
             };
-            owner.srcdoc = /* HTML */ `<!doctype html>`;
+            owner.srcdoc = /* HTML */ `
+              <!doctype html>
+            `;
             document.body.append(owner);
           }
           if (frameReady) frame.contentWindow[disable] = false;

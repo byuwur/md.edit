@@ -89,7 +89,9 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
     await showLanguage.uncheck();
     await page.reload();
     await page.locator("#editor.byMDeditor").waitFor();
-    await page.locator("#viewer-settings").evaluate((group) => { group.open = true; });
+    await page.locator("#viewer-settings").evaluate((group) => {
+      group.open = true;
+    });
     assert.equal(await dialect.inputValue(), "commonmark");
     assert.equal(await showLanguage.isChecked(), false);
     assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).showCodeLanguage, false);

@@ -210,13 +210,15 @@
   const createThemeButton = () => {
     const button = node("button", "byVIEWthemeToggle");
     button.type = "button";
-    button.innerHTML = /* HTML */ ` <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    button.innerHTML = /* HTML */ `
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" />
       </svg>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
-      </svg>`;
+      </svg>
+    `;
     return button;
   };
 
@@ -1621,7 +1623,8 @@
         // Empty cells share a boundary with syntax text; their visible body must own the caret.
         const emptyCell = record.meta.cells && points.find((item) => item.from === relative && item.to === relative && item.node.parentElement.closest(".byEDcell"));
         const right = points.findIndex((item) => item.to >= relative);
-        const next = points[right], previous = points[right - 1];
+        const next = points[right],
+          previous = points[right - 1];
         const found = emptyCell || (next && previous && next.from - relative > relative - previous.to ? previous : next) || points.at(-1);
         return found ? [found.node, Math.max(0, Math.min(found.node.length, relative - found.from))] : [record.view, relative ? record.view.childNodes.length : 0];
       };
@@ -2453,8 +2456,7 @@
         dirty = true;
       } else if (native?.stable) acceptNativeText(native);
       else patch(from, to, inserted);
-      if (previousEmptyLine && lines[lineAt(previousEmptyLine.from)] === previousEmptyLine &&
-          !(emptyCaret > previousEmptyLine.from && emptyCaret < previousEmptyLine.from + previousEmptyLine.text.length)) {
+      if (previousEmptyLine && lines[lineAt(previousEmptyLine.from)] === previousEmptyLine && !(emptyCaret > previousEmptyLine.from && emptyCaret < previousEmptyLine.from + previousEmptyLine.text.length)) {
         // Leaving another unfinished row can restore its normal rule or fence classification.
         patch(previousEmptyLine.from, previousEmptyLine.from, "");
       }
@@ -2607,7 +2609,8 @@
       record ||= commandLines(offset, offset)[0];
       const { text, meta } = record;
       const body = meta.cells?.find((cell) => record.from + cell.from <= offset && offset <= record.from + cell.to);
-      const start = body?.from ?? meta.bodyFrom, end = body?.to ?? meta.bodyTo;
+      const start = body?.from ?? meta.bodyFrom,
+        end = body?.to ?? meta.bodyTo;
       const formats = [];
       const collect = (tokens) => {
         for (const token of tokens) {
@@ -2631,14 +2634,21 @@
     const literalWrapper = (from, to, marker, formatting) => {
       const size = marker.length;
       // A manually entered empty pair, or an unparsed selection, can still be toggled from its centre or its whole source range.
-      for (const [start, end] of [[from - size, to + size], [from, to]]) {
+      for (const [start, end] of [
+        [from - size, to + size],
+        [from, to]
+      ]) {
         if (start < 0 || end > source.length || end - start < 2 * size || source.slice(start, start + size) !== marker || source.slice(end - size, end) !== marker) continue;
         if (source[start - 1] === marker[0] || source[end] === marker[0] || source.slice(0, start).match(/\\+$/)?.[0].length % 2) continue;
         // A different parsed wrapper or literal code span owns its delimiters.
-        if (formatting?.formats.some((item) => {
-          const a = formatting.from + item.from, b = formatting.from + item.to;
-          return (item.type === "code" && a <= start && end <= b) || (item.bodyFrom !== undefined && ((a === start && b < end) || (b === end && a > start)));
-        })) continue;
+        if (
+          formatting?.formats.some((item) => {
+            const a = formatting.from + item.from,
+              b = formatting.from + item.to;
+            return (item.type === "code" && a <= start && end <= b) || (item.bodyFrom !== undefined && ((a === start && b < end) || (b === end && a > start)));
+          })
+        )
+          continue;
         if (marker === "*" && end - start > 2 && (source[start + 1] === "*" || source[end - 2] === "*")) continue;
         return { start, end };
       }
@@ -2814,23 +2824,28 @@
         const formatting = formattingAt(from, row);
         const token = formatAt(formatting, name, from, to);
         if (token) {
-          const start = formatting.from + token.from, end = formatting.from + token.to;
-          const body = formatting.from + token.bodyFrom, stop = formatting.from + token.bodyTo;
+          const start = formatting.from + token.from,
+            end = formatting.from + token.to;
+          const body = formatting.from + token.bodyFrom,
+            stop = formatting.from + token.bodyTo;
           // Removing one style from combined emphasis retains the other pair of delimiters.
           const remaining = token.type === "strongEm" ? (name === "bold" ? source[start] : source.slice(body - 2, body)) : "";
           // A redundant nested style can lose its own pair while the surrounding style remains intact.
-          const nestedStyle = formatting.formats.some((outer) => outer !== token &&
-            (outer.type === formatTypes[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) &&
-            outer.bodyFrom <= token.from && outer.bodyTo >= token.to);
+          const nestedStyle = formatting.formats.some(
+            (outer) => outer !== token && (outer.type === formatTypes[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) && outer.bodyFrom <= token.from && outer.bodyTo >= token.to
+          );
           if (!nestedStyle && from < to && from >= body && to <= stop && (from > body || to < stop)) {
             // Reopen nested styles on each slice so changing a selection cannot strand a delimiter.
             const tokenBase = token.children?.length ? body - token.children[0].from : formatting.from;
             const slice = (parent, begin, finish) => {
-              let result = "", cursor = begin;
+              let result = "",
+                cursor = begin;
               for (const child of parent.children || []) {
-                const a = tokenBase + child.from, b = tokenBase + child.to;
+                const a = tokenBase + child.from,
+                  b = tokenBase + child.to;
                 if (b <= begin || a >= finish || child.bodyFrom === undefined || (a >= begin && b <= finish)) continue;
-                const inner = tokenBase + child.bodyFrom, limit = tokenBase + child.bodyTo;
+                const inner = tokenBase + child.bodyFrom,
+                  limit = tokenBase + child.bodyTo;
                 result += source.slice(cursor, Math.max(cursor, a));
                 if (Math.max(begin, inner) < Math.min(finish, limit)) {
                   result += source.slice(a, inner) + slice(child, Math.max(begin, inner), Math.min(finish, limit)) + source.slice(limit, b);
@@ -2841,10 +2856,13 @@
             };
             // Delimiters next to whitespace cannot open or close emphasis. Keep boundary spaces outside the pair.
             const styled = (text, open, close) => text.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, before, middle, after) => before + (middle ? open + middle + close : "") + after);
-            const open = source.slice(start, body).replace(/_/g, "*"), close = source.slice(stop, end).replace(/_/g, "*");
-            const left = styled(slice(token, body, from), open, close), right = styled(slice(token, to, stop), open, close);
+            const open = source.slice(start, body).replace(/_/g, "*"),
+              close = source.slice(stop, end).replace(/_/g, "*");
+            const left = styled(slice(token, body, from), open, close),
+              right = styled(slice(token, to, stop), open, close);
             const middle = styled(slice(token, from, to), remaining, remaining);
-            const first = start + left.length, last = first + middle.length;
+            const first = start + left.length,
+              last = first + middle.length;
             return change(start, end, left + middle + right, position.anchor <= position.focus ? { anchor: first, focus: last } : { anchor: last, focus: first }, name);
           }
           const adjust = (offset) => start + remaining.length + Math.max(0, Math.min(stop - body, offset - body));
@@ -2859,7 +2877,10 @@
           const adjust = (offset) => start + Math.min(value.length, Math.max(0, offset - start - marker.length));
           return change(start, end, value, { anchor: adjust(position.anchor), focus: adjust(position.focus) }, name);
         }
-        let start = from, end = to, open = marker, close = marker;
+        let start = from,
+          end = to,
+          open = marker,
+          close = marker;
         if (from < to && formatting && name !== "inlineCode") {
           // Reapplying a style to a gap joins adjoining spans instead of creating touching delimiter runs.
           for (const item of formatting.formats) {
@@ -3093,7 +3114,7 @@
         token;
       // Walk outward through nested formats before crossing their hidden delimiters.
       while ((token = record.formats.find((item) => (backward ? edge === record.from + item.bodyFrom || edge === record.from + item.to : edge === record.from + item.bodyTo || edge === record.from + item.from)))) {
-        const next = record.from + (backward ? (edge === record.from + token.to ? token.bodyTo : token.from) : (edge === record.from + token.from ? token.bodyFrom : token.to));
+        const next = record.from + (backward ? (edge === record.from + token.to ? token.bodyTo : token.from) : edge === record.from + token.from ? token.bodyFrom : token.to);
         if (next === edge) break;
         edge = next;
       }
@@ -3286,16 +3307,17 @@
     });
     for (const target of [surface, raw]) {
       // Controls own their keyboard, clipboard and input events. Only editable text reaches the source caret.
-      const listenToText = (type, handler) => listen(target, type, (event) => {
-        if (previewing || target !== (syntax === "source" ? raw : surface)) return;
-        // WebKit can send formatBold to the editing host while a checkbox owns keyboard focus.
-        const focused = document.activeElement;
-        if (target === surface && surface.contains(focused) && !focused.isContentEditable) {
-          if (type === "beforeinput") event.preventDefault();
-          return;
-        }
-        if (event.target === target || event.target.isContentEditable) handler(event);
-      });
+      const listenToText = (type, handler) =>
+        listen(target, type, (event) => {
+          if (previewing || target !== (syntax === "source" ? raw : surface)) return;
+          // WebKit can send formatBold to the editing host while a checkbox owns keyboard focus.
+          const focused = document.activeElement;
+          if (target === surface && surface.contains(focused) && !focused.isContentEditable) {
+            if (type === "beforeinput") event.preventDefault();
+            return;
+          }
+          if (event.target === target || event.target.isContentEditable) handler(event);
+        });
       listenToText("beforeinput", beforeInput);
       listenToText("input", acceptNativeInput);
       listenToText("compositionstart", () => {
@@ -3303,8 +3325,10 @@
         position = selection();
         const record = lines[lineAt(position.focus)];
         const multiline = syntax !== "source" && record !== lines[lineAt(position.anchor)];
-        composing = syntax === "source" ? { value: raw.value, before: { ...position } } :
-          { record, value: record.text, from: record.from, before: { ...position }, useSelection: multiline || (syntax === "no-code" && record.meta.type.startsWith("fence")) };
+        composing =
+          syntax === "source"
+            ? { value: raw.value, before: { ...position } }
+            : { record, value: record.text, from: record.from, before: { ...position }, useSelection: multiline || (syntax === "no-code" && record.meta.type.startsWith("fence")) };
         if (multiline) {
           // Let the browser compose on one row. The source transaction replaces the full selection on commit.
           const start = Math.min(position.anchor, position.focus);
