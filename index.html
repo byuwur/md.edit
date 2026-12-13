@@ -1168,7 +1168,7 @@ import "@byuwur/md.edit/style.css";
           fileRequest++;
           activeSource = sourceSelect.value;
           replaceDocument(documents[activeSource].source);
-          window.bySiteAnalytics?.begin("resource_selected")?.();
+          if (activeSource === "showcase") window.bySiteAnalytics?.begin("resource_selected")?.();
         });
 
         // ===== SITE THEME =====
@@ -1186,14 +1186,14 @@ import "@byuwur/md.edit/style.css";
         // ===== INTEGRATION =====
         const integrationCode = document.getElementById("integration-code");
         let integrationSource = "";
-        function downloadText(text, filename, type) {
+        function downloadText(text, filename, type, starter = false) {
           const url = URL.createObjectURL(new Blob([text], { type }));
           const link = document.createElement("a");
           link.href = url;
           link.download = filename;
           document.body.append(link);
           link.click();
-          window.bySiteAnalytics?.begin("resource_exported")?.();
+          window.bySiteAnalytics?.begin("resource_exported", undefined, starter)?.();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
@@ -1274,7 +1274,7 @@ import "@byuwur/md.edit/style.css";
           const starter = selectable.id === "integration-code";
           if (starter) button.disabled = true;
           try {
-            await writeClipboard(text);
+            await writeClipboard(text, starter);
             if (starter && text !== integrationSource) return;
             caption.textContent = "Copied!";
             button.removeAttribute("title");
@@ -1305,7 +1305,7 @@ import "@byuwur/md.edit/style.css";
         document.getElementById("download-html").addEventListener("click", () => {
           const choice = starterList.querySelector("input:checked");
           const filename = choice.dataset.file.split("/").pop();
-          downloadText(integrationSource, filename, choice.value === "html" ? "text/html;charset=UTF-8" : "text/plain;charset=UTF-8");
+          downloadText(integrationSource, filename, choice.value === "html" ? "text/html;charset=UTF-8" : "text/plain;charset=UTF-8", true);
           document.getElementById("integration-feedback").textContent = "Downloaded " + filename + ".";
         });
 
@@ -1352,8 +1352,8 @@ import "@byuwur/md.edit/style.css";
         updateIntegration(document.querySelector('[name="integrationMode"]:checked').value);
       });
 
-      async function writeClipboard(text) {
-        const copied = window.bySiteAnalytics?.begin("resource_copied");
+      async function writeClipboard(text, starter = false) {
+        const copied = window.bySiteAnalytics?.begin("resource_copied", undefined, starter);
         await navigator.clipboard.writeText(text);
         copied?.();
       }
@@ -1560,12 +1560,12 @@ import "@byuwur/md.edit/style.css";
 
         // ===== USAGE COUNTS AND SYNCHRONIZATION =====
         let countedPath = "";
-        function countUsage(action, resource = page?.resource) {
+        function countUsage(action, resource = page?.resource, surface = page?.surface) {
           if (!production || !page || !controls) return;
           if (action !== "page_view" && (blockedChoice || choice() === "no")) return;
           fetch("https://byuwur.co/usage.php", {
             method: "POST",
-            body: [action, page.surface, resource].join("|"),
+            body: [action, surface, resource].join("|"),
             credentials: "omit",
             referrerPolicy: "no-referrer",
             keepalive: true,
@@ -1685,15 +1685,20 @@ import "@byuwur/md.edit/style.css";
         }
 
         // ===== TOOL ACTIONS =====
-        function begin(action, field) {
+        function begin(action, field, starter = false) {
           if (!production || !page || !controls || blockedChoice || choice() === "no") return;
           if (!actions.includes(action) || (field && (action !== "configuration_changed" || !validField(field)))) return;
+          const integration = starter === true && ["resource_copied", "resource_exported"].includes(action);
+          const surface = integration ? "documentation" : "playground";
+          const resource = integration ? "project_" + project : page.resource;
           const detailed = choice() === "yes" && !window[disable];
           const start = generation;
           const current = page.path;
+          let reported = false;
           return () => {
-            if (start !== generation || page?.path !== current) return;
-            countUsage(action);
+            if (reported || start !== generation || page?.path !== current) return;
+            reported = true;
+            countUsage(action, resource, surface);
             if (!detailed) return;
             if (choice() !== "yes") {
               if (frame) sync();
@@ -1703,8 +1708,8 @@ import "@byuwur/md.edit/style.css";
             tag("event", "tool_used", {
               send_to: measurement,
               project,
-              surface: "playground",
-              resource: page.resource,
+              surface,
+              resource,
               action,
               ...(field
                 ? {
@@ -1802,6 +1807,8 @@ import "@byuwur/md.edit/style.css";
           ["https://json.byuwur.co/", ["open_project", "project_json_view"]],
           ["https://log.byuwur.co/", ["open_project", "project_log_view"]],
           ["https://mdedit.byuwur.co/", ["open_project", "project_md_edit"]],
+          // npm uses the package's project ID. Playground links use the project_ prefix.
+          ["https://www.npmjs.com/package/@byuwur/md.edit", ["open_project", project]],
           ["https://github.com/byuwur/md.edit", ["open_github", "github_repository"]],
           ["https://github.com/byuwur/md.edit#readme", ["open_github", "github_documentation"]],
           ["https://github.com/byuwur/md.edit/releases/latest", ["open_github", "github_release"]],
@@ -1813,7 +1820,7 @@ import "@byuwur/md.edit/style.css";
           ["https://github.com/byuwur/spa.js", ["open_github", "github_repository"]]
         ]);
         function click(event) {
-          if (!event.isTrusted || (event.type === "auxclick" && event.button !== 1) || !page) return;
+          if (event.defaultPrevented || !event.isTrusted || (event.type === "auxclick" && event.button !== 1) || !page) return;
           const link = event.target.closest?.("a[href]");
           if (!link || link.closest("[contenteditable], [data-legal-document], #editor, #preview-panel")) return;
           const target = links.get(link.href);
@@ -1832,8 +1839,8 @@ import "@byuwur/md.edit/style.css";
               resource: target[1]
             });
         }
-        document.addEventListener("click", click, true);
-        document.addEventListener("auxclick", click, true);
+        document.addEventListener("click", click);
+        document.addEventListener("auxclick", click);
         document.addEventListener("change", (event) => {
           const field = event.target;
           const id = field.name || field.id;
