@@ -970,5 +970,23 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     assert.deepEqual(result, [false, "my edit"]);
   });
 
+  await t.test("rejecting a replacement preserves the pending document", async () => {
+    const result = await page.evaluate(async () => {
+      const editor = byMDeditor(root, "https://files.test/sample", { syntax: "source" });
+      const errors = [];
+      for (const value of [null, "x".repeat(2000001)]) {
+        try {
+          editor.setMarkdown(value);
+        } catch (error) {
+          errors.push(error.name);
+        }
+      }
+      return [errors, await editor.ready, editor.getMarkdown()];
+    });
+    assert.deepEqual(result[0], ["TypeError", "RangeError"]);
+    assert.equal(result[1], true);
+    assert.match(result[2], /Editable file/);
+  });
+
   assert.deepEqual(errors, [], "No uncaught browser errors");
 });

@@ -355,7 +355,7 @@ const editor = byMDeditor(target, "./example.md");
 await editor.ready;
 ```
 
-Editing the document or calling `setMarkdown()` cancels a pending initial load. Relative URLs resolve against the page. Cross-origin files require CORS. A failed or superseded load resolves `ready` to `false`.
+Editing the document or passing valid text to `setMarkdown()` cancels a pending initial load. Relative URLs resolve against the page. Cross-origin files require CORS. A failed or superseded load resolves `ready` to `false`. Remote files are limited to 6 MiB each.
 
 ```javascript
 editor.getMarkdown();

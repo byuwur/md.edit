@@ -3624,8 +3624,8 @@
       // Replace source, reset history, and notify onChange even while Preview is visible.
       setMarkdown(value) {
         if (!alive) return;
-        sourceRequest?.abort();
         replaceMarkdown(value);
+        sourceRequest?.abort();
         options.onChange?.(source);
       },
       // Change presentation while retaining source and the directed selection.
