@@ -74,6 +74,20 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
   });
   // ===== BROWSER INTERACTIONS =====
   await page.goto("https://playground.test/index.html");
+  const config = JSON.parse(await page.locator("#options-json").inputValue());
+  assert.equal(config.sourceType, "text");
+  assert.equal(config.historyLimit, 200);
+  assert.equal(config.shortcuts, true);
+  assert.equal(config.codeHighlighting, true);
+  await page.locator("#preview-bg").evaluate((input) => {
+    input.value = "transparent";
+    input.dispatchEvent(new Event("change"));
+  });
+  assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).backgroundColor, "transparent");
+  await page.locator("#reset-appearance").evaluate((button) => button.click());
+  assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).backgroundColor, null);
+  const commands = await page.locator("#editor .byEDtoolbar [data-command]").evaluateAll((buttons) => buttons.map((button) => button.dataset.command));
+  assert.deepEqual(config.tools, ["heading", ...commands]);
   assert.equal(await page.locator("#latest-release").getAttribute("href"), "https://github.com/byuwur/md.edit/releases/latest");
   assert.equal(await page.locator("#download-release").getAttribute("href"), "https://github.com/byuwur/md.edit/releases/latest/download/md.edit.zip");
   assert.equal(await page.locator("#download-minified").getAttribute("href"), "https://github.com/byuwur/md.edit/releases/latest/download/md.edit.minified.zip");
@@ -106,6 +120,10 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
   await creditsToggle.check();
   assert.equal(await credits.isVisible(), true);
   const textSize = editor.getByRole("group", { name: "Text size", exact: true });
+  await textSize.getByRole("button", { name: "Increase text size" }).click();
+  assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).fontSize, "1.125rem");
+  await textSize.getByRole("button", { name: "Reset text size" }).click();
+  assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).fontSize, null);
   const textSizeToggle = page.getByRole("switch", { name: "Text size controls" });
   assert.equal(await textSize.isVisible(), true);
   await textSizeToggle.uncheck();
@@ -127,13 +145,15 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
     const middle = background();
     for (const fade of fades) fade.finish();
     const dark = background();
+    const theme = JSON.parse(document.getElementById("options-json").value).theme;
     toggle.click();
     for (const fade of viewer.getAnimations()) fade.finish();
-    return { light, middle, dark, restored: background() };
+    return { light, middle, dark, theme, restored: background() };
   });
   assert.notEqual(colors.light, colors.dark);
   assert.notEqual(colors.middle, colors.light);
   assert.notEqual(colors.middle, colors.dark);
+  assert.equal(colors.theme, "dark");
   assert.equal(colors.restored, colors.light);
   await page.evaluate(() => playgroundEditor.setPreview(true));
   const sameHeading = await editor.evaluate((root) => {

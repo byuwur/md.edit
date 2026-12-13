@@ -1006,7 +1006,18 @@ import "@byuwur/md.edit/style.css";
           // The playground also works when browser storage is unavailable.
         }
         const markdownOptions = () => ({ dialect: dialectSelect.value, showCodeLanguage: showLanguage.checked });
-        const editor = byMDeditor(document.getElementById("editor"), sample, {
+        const editorRoot = document.getElementById("editor");
+        const editorOptions = {
+          sourceType: "text",
+          shortcuts: true,
+          codeHighlighting: true,
+          historyLimit: 200,
+          label: null,
+          placeholder: null,
+          translations: {}
+        };
+        const editor = byMDeditor(editorRoot, sample, {
+          ...editorOptions,
           ...markdownOptions(),
           onChange(markdown) {
             ++fileRequest;
@@ -1022,6 +1033,7 @@ import "@byuwur/md.edit/style.css";
         updateOutput(sample);
         window.playgroundEditor = editor;
         // ===== EDITOR CONFIGURATION =====
+        const tools = ["heading", ...Array.from(editorRoot.querySelectorAll(".byEDtoolbar [data-command]"), (button) => button.dataset.command)];
         const visibilityOptions = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "controlsCompact", "statusBar"];
         const modeSelect = document.getElementById("syntax-mode");
         const paletteSelect = document.getElementById("playground-palette");
@@ -1044,12 +1056,18 @@ import "@byuwur/md.edit/style.css";
           const animations = document.getElementById("animations").checked;
           document.documentElement.classList.toggle("no-motion", !animations);
           document.getElementById("appearAnimation").disabled = !animations;
-          modeSelect.value = document.getElementById("editor").dataset.syntax;
+          modeSelect.value = editorRoot.dataset.syntax;
           document.getElementById("options-json").value = JSON.stringify(
             {
+              theme: editorRoot.classList.contains("dark") ? "dark" : "light",
+              palette: paletteSelect.value,
+              fontSize: editorRoot.querySelector(".byEDbody").style.fontSize || null,
+              backgroundColor: editorRoot.style.getPropertyValue("--by-view-document-bg") || null,
+              containerBackgroundColor: editorRoot.style.getPropertyValue("--by-view-container-bg") || null,
               syntax: modeSelect.value,
               ...markdownOptions(),
-              palette: paletteSelect.value,
+              ...editorOptions,
+              tools,
               language: languageSelect.value,
               toolbar: document.getElementById("toolbar").checked,
               ...Object.fromEntries(visibilityOptions.map((name) => [name, document.getElementById(name).checked])),
@@ -1093,18 +1111,17 @@ import "@byuwur/md.edit/style.css";
             updateSampleLanguage();
             syncOptions();
           });
-        document.getElementById("editor").addEventListener("change", (event) => {
+        editorRoot.addEventListener("change", (event) => {
           if (event.target.matches('[data-control="syntax"]')) modeSelect.value = event.target.value;
           if (event.target.matches(".byEDcontrols select")) paletteSelect.value = event.target.value;
           syncOptions();
         });
-        document.getElementById("editor").addEventListener("click", (event) => {
+        editorRoot.addEventListener("click", (event) => {
           const toggle = event.target.closest('[data-control="toolbar"]');
-          if (toggle) {
-            document.getElementById("toolbar").checked = toggle.getAttribute("aria-expanded") === "true";
-            syncOptions();
-          }
+          if (toggle) document.getElementById("toolbar").checked = toggle.getAttribute("aria-expanded") === "true";
+          if (toggle || event.target.closest(".byVIEWthemeToggle, .byVIEWfontSize")) syncOptions();
         });
+        initAppearance(editorRoot, syncOptions);
         syncOptions();
         document.getElementById("animations").addEventListener("change", (event) => {
           editor.setAnimations(event.target.checked);
@@ -1395,8 +1412,7 @@ import "@byuwur/md.edit/style.css";
         });
       })();
 
-      document.addEventListener("DOMContentLoaded", () => {
-        const target = document.getElementById("editor");
+      function initAppearance(target, syncOptions) {
         const fields = [document.getElementById("preview-bg"), document.getElementById("preview-container-bg")];
         const properties = ["--by-view-document-bg", "--by-view-container-bg"];
         const apply = () => {
@@ -1404,6 +1420,7 @@ import "@byuwur/md.edit/style.css";
             if (field.checkValidity() && field.value) target.style.setProperty(properties[index], field.value);
             else target.style.removeProperty(properties[index]);
           });
+          syncOptions();
           document.getElementById("appearance-status").textContent = fields.some((field) => !field.checkValidity()) ? "Enter a CSS color or transparent." : "";
         };
         fields.forEach((field) => field.addEventListener("change", apply));
@@ -1427,7 +1444,7 @@ import "@byuwur/md.edit/style.css";
             document.getElementById("appearance-status").textContent = "Copy failed. Check clipboard access.";
           }
         });
-      });
+      }
     </script>
     <script>
       /* Optional analytics for this project's public website. */
