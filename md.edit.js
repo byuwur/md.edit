@@ -2810,7 +2810,7 @@
         if (!token) return false;
         const start = record.from + (token.sizeFrom ?? token.to),
           end = record.from + token.to,
-          metadata = value === "default" ? "" : /* HTML */ `<!-- bymd:size=${value} -->`,
+          metadata = value === "default" ? "" : `<!-- bymd:size=${value} -->`,
           imageFrom = record.from + token.from,
           keepToolbar = Boolean(selectedImage);
         const changed = change(start, end, metadata, { anchor: imageFrom, focus: start + metadata.length }, name);
@@ -2953,7 +2953,7 @@
         const label = source.slice(from, to) || value.label || languageText[name === "image" ? "imageDescription" : "linkText"];
         const url = value.url.replaceAll("(", "%28").replaceAll(")", "%29").replace(/\s/g, "%20");
         const opening = name === "image" ? "![" : "[";
-        const metadata = name === "image" && imageSizes.includes(value.size) && value.size !== "default" ? /* HTML */ `<!-- bymd:size=${value.size} -->` : "";
+        const metadata = name === "image" && imageSizes.includes(value.size) && value.size !== "default" ? `<!-- bymd:size=${value.size} -->` : "";
         return change(from, to, `${opening}${label}](${url})${metadata}`, { anchor: from + opening.length, focus: from + opening.length + label.length }, name);
       }
       if (name === "table" || name === "insertTable") {
