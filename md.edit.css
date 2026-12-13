@@ -94,7 +94,7 @@
 .byMDeditor button[aria-pressed="true"],
 .byMDeditor button[aria-expanded="true"] {
   background: var(--by-view-container-bg, var(--by-ed-alt));
-  box-shadow: inset 0 -0.125rem var(--by-ed-accent);
+  border-color: var(--by-ed-accent);
 }
 .byMDeditor :is(button, input, select, textarea, [contenteditable]):focus-visible {
   outline: 0.125em solid var(--by-ed-accent);
@@ -213,6 +213,7 @@
     appearance: base-select;
   }
   .byEDheading {
+    display: flex;
     min-width: 8.5em;
   }
   .byEDheading::picker(select) {
@@ -401,7 +402,6 @@
   border-radius: 0.5rem;
   background: var(--_view-surface);
   color: var(--by-ed-text);
-  box-shadow: 0 0.25rem 0.625rem #0003;
   font-size: 0.75em;
 }
 .byEDcodeLanguage {

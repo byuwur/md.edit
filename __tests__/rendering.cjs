@@ -496,6 +496,8 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   await t.test("large controls leave room for editing on a narrow screen", async (t) => {
     const viewport = page.viewportSize();
     t.after(() => page.setViewportSize(viewport));
+    const hostStyle = await page.addStyleTag({ content: "select { display: block; }" });
+    t.after(() => hostStyle.evaluate((style) => style.remove()));
     await page.setViewportSize({ width: 320, height: 480 });
     await page.evaluate(() => {
       window.editor = byMDeditor(root, "Large text", { fontSize: 2.875, animations: false });
@@ -504,6 +506,10 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
     const increase = group.getByRole("button", { name: "Increase text size" });
     await increase.click();
     assert.equal(await increase.isDisabled(), true);
+    const singleLine = await page.locator(".byEDheading").evaluate((select) => {
+      return select.offsetHeight <= select.parentElement.querySelector("button").offsetHeight;
+    });
+    assert.ok(singleLine, "The paragraph label and arrow stay on one line");
     const fits = await page.evaluate(() => {
       const tools = root.querySelector(".byEDtoolbars");
       return tools.scrollHeight > tools.clientHeight && tools.clientHeight <= innerHeight / 2 && document.documentElement.scrollWidth <= innerWidth;
