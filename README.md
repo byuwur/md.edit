@@ -7,7 +7,9 @@
   Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
 -->
 
-Edit Markdown in place and read the original Markdown back when your application saves. MD.view supplies parsing and preview. CODE.view adds optional syntax highlighting.
+Edit Markdown visually or as source and preview the result.
+
+[Live playground](https://mdedit.byuwur.co/) · [HTML quick start](#quick-start) · [npm and frameworks](#npm-and-frameworks)
 
 ![MD.edit preview](prev.jpg)
 

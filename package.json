@@ -1,7 +1,20 @@
 {
   "name": "@byuwur/md.edit",
   "version": "3.1.0",
-  "description": "Easily integrable MD Editor component.",
+  "description": "Edit Markdown visually or as source and preview the result.",
+  "keywords": [
+    "markdown-editor",
+    "markdown",
+    "markdown-preview",
+    "wysiwyg",
+    "gfm",
+    "javascript",
+    "web-components",
+    "withastro",
+    "ui"
+  ],
+  "homepage": "https://mdedit.byuwur.co/",
+  "bugs": "https://github.com/byuwur/md.edit/issues",
   "license": "MIT",
   "author": "Andres Trujillo [Mateus] byUwUr",
   "repository": "git+https://github.com/byuwur/md.edit.git",
