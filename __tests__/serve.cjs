@@ -43,7 +43,7 @@ const server = http.createServer(async (request, response) => {
   try {
     let content = await fs.readFile(path.join(__dirname, "..", file));
     if (file === "index.html") {
-      content = content.toString().replace(/https:\/\/cdn\.jsdelivr\.net\/gh\/byuwur\/md\.view@v[\d.]+\/(md(?:\.themes)?)\.min\.(css|js)/g, "/md.view/$1.$2");
+      content = content.toString().replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@byuwur\/(md\.view|code\.view)@latest\/([\w.]+)\.min\.(css|js)/g, "/$1/$2.$3");
     }
     response.writeHead(200, {
       "Content-Type": file.endsWith("html") ? "text/html; charset=UTF-8" : file.endsWith("css") ? "text/css" : file.endsWith(".png") ? "image/png" : file === "LICENSE" ? "text/plain; charset=UTF-8" : "text/javascript",

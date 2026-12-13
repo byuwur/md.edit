@@ -26,15 +26,15 @@ Edit Markdown visually or as source and preview the result.
 
 ## Quick start
 
-### <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/html5/html5-original.svg" width="18" alt="" /> HTML
+### <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" width="18" alt="" /> HTML
 
 ```html
-<link href="https://cdn.jsdelivr.net/gh/byuwur/md.view@latest/md.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/gh/byuwur/code.view@latest/code.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/gh/byuwur/md.edit@latest/md.edit.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/gh/byuwur/code.view@latest/code.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/byuwur/md.view@latest/md.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/byuwur/md.edit@latest/md.edit.min.js" defer></script>
+<link href="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/md.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/code.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/md.edit.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/code.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/md.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/md.edit.min.js" defer></script>
 
 <div id="document" class="light" data-theme="github"></div>
 <script>
@@ -52,7 +52,7 @@ Edit Markdown visually or as source and preview the result.
 </script>
 ```
 
-Pin a published tag in place of `@latest` for a fixed version. Visual modes require MD.view; source editing works on its own. Without CODE.view, fenced code stays editable as plain text. Your application owns saving.
+The CDN loads the latest npm releases. Visual modes require MD.view; source editing works on its own. Without CODE.view, fenced code stays editable as plain text. Your application owns saving.
 
 ### Offline use and Content Security Policy
 
@@ -65,7 +65,7 @@ Allow the script and style origins in your CSP. Authorize inline initialization 
 Use plain JavaScript, a web component or an adapter for React, Vue, Svelte, Angular or Solid.
 
 ```sh
-npm install @byuwur/md.edit
+npm install @byuwur/md.edit@latest
 ```
 
 The examples import the base stylesheet. Add `@byuwur/md.edit/themes.css` for optional palettes. The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library’s classic global.
@@ -86,7 +86,7 @@ The npm entry depends on MD.view for preview and visual modes. In a classic-scri
 MD.view installs with the editor. React uses `value` and `onChange`, Vue supports `v-model`, Svelte supports `bind:value`, and Angular supports `FormControl`. Reflected user edits keep the active document. Changing an initialization-only setting or loading a new URL can recreate the native editor and reset undo history.
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/javascript/javascript-original.svg" width="18" alt="" /> Vanilla JS</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" width="18" alt="" /> Vanilla JS</summary>
 
 `src/main.js`
 
@@ -104,7 +104,7 @@ await view.ready;
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/react/react-original.svg" width="18" alt="" /> React</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" width="18" alt="" /> React</summary>
 
 `src/App.jsx`
 
@@ -122,7 +122,7 @@ export default function App() {
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/angular/angular-original.svg" width="18" alt="" /> Angular</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/angular/angular-original.svg" width="18" alt="" /> Angular</summary>
 
 `src/main.ts`
 
@@ -149,7 +149,7 @@ bootstrapApplication(App).catch(console.error);
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/vuejs/vuejs-original.svg" width="18" alt="" /> Vue</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg" width="18" alt="" /> Vue</summary>
 
 `src/App.vue`
 
@@ -170,7 +170,7 @@ const value = ref("# Example");
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/svelte/svelte-original.svg" width="18" alt="" /> Svelte</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/svelte/svelte-original.svg" width="18" alt="" /> Svelte</summary>
 
 `src/App.svelte`
 
@@ -206,7 +206,7 @@ export default function App() {
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/preactjs/preact-www@f934b07c6929c03bc72701a9c141afdacfed481e/src/assets/app-icon.png" width="18" alt="" /> Preact</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/preactjs/preact-www@latest/src/assets/app-icon.png" width="18" alt="" /> Preact</summary>
 
 Use a Preact project with `@preact/preset-vite`, which aliases React to `preact/compat`.
 
@@ -248,7 +248,7 @@ export default function App() {
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/nuxt/nuxt.com@1f83e35d457732b156cc3be1a6f0c726c1496220/public/icon.png" width="18" alt="" /> Nuxt</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nuxtjs/nuxtjs-original.svg" width="18" alt="" /> Nuxt</summary>
 
 `app/app.vue`
 
@@ -269,7 +269,7 @@ const value = ref("# Example");
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/sveltejs/svelte.dev@7fb7bc77f670eab419ca992eccc2b8d7b01138f6/apps/svelte.dev/static/favicon.png" width="18" alt="" /> SvelteKit</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/sveltejs/svelte.dev@latest/apps/svelte.dev/static/favicon.png" width="18" alt="" /> SvelteKit</summary>
 
 `src/routes/+page.svelte`
 
@@ -307,7 +307,7 @@ import "@byuwur/md.edit/style.css";
 </details>
 
 <details>
-<summary><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@9e5e637a1951c1e27dd06ca7076fb28ced4e8f77/logo/logo_48x48.png" width="18" alt="" /> Web Components</summary>
+<summary><img src="https://cdn.jsdelivr.net/gh/webcomponents/webcomponents-icons@latest/logo/logo_48x48.png" width="18" alt="" /> Web Components</summary>
 
 The native HTML tag is `<by-md-edit>`. `defineElement()` registers it and returns its constructor.
 
