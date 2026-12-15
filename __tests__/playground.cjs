@@ -60,7 +60,9 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
     } catch (error) {
       // Project distributions are generated; test their authored counterparts locally.
       if (error.code !== "ENOENT") throw error;
-      body = await fs.readFile(target.replace(/\.min(?=\.(?:css|js)$)/, ""));
+      const suffix = [".min.js", ".min.css"].find((ext) => target.endsWith(ext));
+      if (!suffix) throw error;
+      body = await fs.readFile(target.slice(0, -suffix.length) + path.extname(target));
     }
     const contentType =
       {
@@ -189,10 +191,10 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
   assert.match(await page.evaluate(() => window.copiedHTML), /md\.edit(?:\.min)?\.js/);
   const readme = (await fs.readFile(path.join(root, "README.md"), "utf8")).replaceAll("\r\n", "\n");
   const choices = page.getByRole("group", { name: "Starter framework" });
-  const frameworks = ["HTML", "Vanilla JS", "React", "Angular", "Vue", "Svelte", "Solid", "Preact", "Next.js", "Nuxt", "SvelteKit", "Astro", "Web Components"];
+  const FRAMEWORKS = ["HTML", "Vanilla JS", "React", "Angular", "Vue", "Svelte", "Solid", "Preact", "Next.js", "Nuxt", "SvelteKit", "Astro", "Web Components"];
   assert.deepEqual(
     (await choices.locator("label").allTextContents()).map((label) => label.trim()),
-    frameworks
+    FRAMEWORKS
   );
   // Read all viewport coordinates together so scrolling cannot split the measurements across frames.
   const [firstChoice, secondChoice, row, codeBox] = await choices.evaluate((group) => {

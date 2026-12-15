@@ -962,7 +962,7 @@ import "@byuwur/md.edit/style.css";
 
       document.addEventListener("DOMContentLoaded", () => {
         // prettier-ignore
-        const samples = {
+        const SAMPLES = {
           en: { name: "English", source: "# A little writing. A real document.\n\nWrite something useful. Let **MD.edit** handle the Markdown.\n\n## Start small\n\nUse the toolbar, or type *a little emphasis*, **bold text**, ***both together***,\n~~cross something out~~, and `keep a little code inline`.\n\n## Lists that work for you\n\n- A bullet for the first idea\n- Another idea, with **formatting inside**\n\n1. Write a first draft\n2. Read it once more\n3. Make it yours\n\n- [x] Write a document\n- [ ] Try a table from the toolbar\n- [ ] Switch to Preview\n\n## Links and an image\n\nVisit [BONYUR's portfolio](https://byuwur.co), or paste https://example.com.\nAutolinks work too: \u003chttps://byuwur.co> and \u003chello@example.com>.\n\n![BONYUR's mark](https://byuwur.github.io/img/logo.png \"BONYUR\")\n\n## A table worth editing\n\n| Name | Role |\n| --- | --- |\n| Andres | Developer |\n| Sam | Designer |\n\n## A thought to keep\n\n> Simple is complicated enough.\n> A quote can have **emphasis**, too.\n\nA hard break keeps these lines together.\\\nThis is the next line, inside the same paragraph in Preview.\n\n---\n\n## Code stays code\n\n~~~javascript\nconst markdown = editor.getMarkdown();\n/* Store Markdown as text.\n   Render it when reading. */\nconst document = { title: \"A little writing\", published: true, revision: 1 };\nconsole.log(markdown, document);\n~~~\n\n## Every heading has its place\n\n### Make room for an idea\n\n#### Give it some detail\n\n##### Add a small note\n\n###### Even the smallest heading is editable\n\nEdit any example above. No-code, Clean, Assisted, Source, and Preview all use this same Markdown.\n" },
           es: { name: "Español", source: "# Un poco de escritura. Un documento de verdad.\n\nEscribe algo útil. Deja que **MD.edit** se encargue del Markdown.\n\n## Empieza por lo sencillo\n\nUsa la barra de herramientas o escribe *un poco de énfasis*, **texto en negrita**, ***ambos a la vez***,\n~~tacha algo~~ y `añade un poco de código en línea`.\n\n## Listas que te ayudan\n\n- Una viñeta para la primera idea\n- Otra idea, con **formato dentro**\n\n1. Escribe un primer borrador\n2. Léelo una vez más\n3. Hazlo tuyo\n\n- [x] Escribir un documento\n- [ ] Probar una tabla desde la barra de herramientas\n- [ ] Cambiar a Vista previa\n\n## Enlaces y una imagen\n\nVisita [el portafolio de BONYUR](https://byuwur.co) o pega https://example.com.\nLos enlaces automáticos también funcionan: \u003chttps://byuwur.co> y \u003chello@example.com>.\n\n![La marca de BONYUR](https://byuwur.github.io/img/logo.png \"BONYUR\")\n\n## Una tabla para editar\n\n| Nombre | Rol |\n| --- | --- |\n| Andres | Desarrollador |\n| Sam | Diseñador |\n\n## Una idea para recordar\n\n> Simple es suficientemente complicado.\n> Una cita también puede tener **énfasis**.\n\nUn salto de línea mantiene estas líneas juntas.\\\nEsta es la siguiente línea, dentro del mismo párrafo en Vista previa.\n\n---\n\n## El código sigue siendo código\n\n~~~javascript\nconst markdown = editor.getMarkdown();\n/* Guarda Markdown como texto.\n   Muéstralo al leerlo. */\nconst document = { title: \"Un poco de escritura\", published: true, revision: 1 };\nconsole.log(markdown, document);\n~~~\n\n## Cada título tiene su lugar\n\n### Dale espacio a una idea\n\n#### Añade algunos detalles\n\n##### Agrega una pequeña nota\n\n###### Hasta el título más pequeño se puede editar\n\nEdita cualquier ejemplo de arriba. Sin código, Limpio, Asistido, Fuente y Vista previa usan el mismo Markdown.\n" },
           pt: { name: "Português", source: "# Um pouco de escrita. Um documento de verdade.\n\nEscreva algo útil. Deixe o **MD.edit** cuidar do Markdown.\n\n## Comece pelo básico\n\nUse a barra de ferramentas ou escreva *um pouco de ênfase*, **texto em negrito**, ***os dois juntos***,\n~~risque algo~~ e `adicione um pouco de código em linha`.\n\n## Listas que ajudam você\n\n- Um marcador para a primeira ideia\n- Outra ideia, com **formatação dentro**\n\n1. Escreva um primeiro rascunho\n2. Leia mais uma vez\n3. Deixe com a sua cara\n\n- [x] Escrever um documento\n- [ ] Experimentar uma tabela pela barra de ferramentas\n- [ ] Mudar para a Prévia\n\n## Links e uma imagem\n\nVisite [o portfólio de BONYUR](https://byuwur.co) ou cole https://example.com.\nLinks automáticos também funcionam: \u003chttps://byuwur.co> e \u003chello@example.com>.\n\n![A marca de BONYUR](https://byuwur.github.io/img/logo.png \"BONYUR\")\n\n## Uma tabela para editar\n\n| Nome | Função |\n| --- | --- |\n| Andres | Desenvolvedor |\n| Sam | Designer |\n\n## Uma ideia para guardar\n\n> Simples já é complicado o suficiente.\n> Uma citação também pode ter **ênfase**.\n\nUma quebra de linha mantém estas linhas juntas.\\\nEsta é a próxima linha, dentro do mesmo parágrafo na Prévia.\n\n---\n\n## Código continua sendo código\n\n~~~javascript\nconst markdown = editor.getMarkdown();\n/* Armazene Markdown como texto.\n   Renderize ao ler. */\nconst document = { title: \"Um pouco de escrita\", published: true, revision: 1 };\nconsole.log(markdown, document);\n~~~\n\n## Cada título tem seu lugar\n\n### Dê espaço para uma ideia\n\n#### Acrescente alguns detalhes\n\n##### Adicione uma pequena nota\n\n###### Até o menor título pode ser editado\n\nEdite qualquer exemplo acima. Sem código, Limpo, Assistido, Fonte e Prévia usam o mesmo Markdown.\n" },
@@ -972,7 +972,7 @@ import "@byuwur/md.edit/style.css";
           ja: { name: "日本語", source: "# 少し書くだけで、本物のドキュメントに。\n\n役立つものを書きましょう。Markdownは**MD.edit**におまかせください。\n\n## 小さく始めましょう\n\nツールバーを使うか、*少し強調*、**太字のテキスト**、***両方を組み合わせたテキスト***、\n~~取り消し線~~、`短いインラインコード`を入力してみましょう。\n\n## 便利なリスト\n\n- 最初のアイデアの箇条書き\n- **書式を含む**別のアイデア\n\n1. 最初の下書きを書く\n2. もう一度読み返す\n3. 自分らしく仕上げる\n\n- [x] ドキュメントを書く\n- [ ] ツールバーから表を試す\n- [ ] プレビューに切り替える\n\n## リンクと画像\n\n[BONYURのポートフォリオ](https://byuwur.co)を見るか、https://example.com を貼り付けましょう。\n自動リンクも使えます：\u003chttps://byuwur.co> と \u003chello@example.com>。\n\n![BONYURのロゴ](https://byuwur.github.io/img/logo.png \"BONYUR\")\n\n## 編集してみたい表\n\n| 名前 | 役割 |\n| --- | --- |\n| Andres | 開発者 |\n| Sam | デザイナー |\n\n## 覚えておきたい言葉\n\n> シンプルでも、十分に複雑。\n> 引用にも**強調**を付けられます。\n\n改行でこれらの行をつなげます。\\\nこれは次の行です。プレビューでは同じ段落の中に表示されます。\n\n---\n\n## コードはコードのまま\n\n~~~javascript\nconst markdown = editor.getMarkdown();\n/* Markdownをテキストとして保存します。\n   読むときに表示します。 */\nconst document = { title: \"少し書いてみましょう\", published: true, revision: 1 };\nconsole.log(markdown, document);\n~~~\n\n## どの見出しにも役割があります\n\n### アイデアのための場所を作る\n\n#### 詳細を少し加える\n\n##### 小さなメモを添える\n\n###### 一番小さな見出しも編集できます\n\n上の例を編集してみましょう。構文非表示、クリーン、アシスト、ソース、プレビューはすべて同じMarkdownを使います。\n" },
           zh: { name: "简体中文", source: "# 写一点文字，成就一份文档。\n\n写点有用的内容。让**MD.edit**处理Markdown。\n\n## 从简单开始\n\n使用工具栏，或输入*一点强调*、**粗体文字**、***两者结合***、\n~~删除线~~，以及`一小段行内代码`。\n\n## 让列表为你服务\n\n- 第一个想法的列表项\n- 另一个想法，包含**文字格式**\n\n1. 写出初稿\n2. 再读一遍\n3. 写出自己的风格\n\n- [x] 编写文档\n- [ ] 从工具栏试用表格\n- [ ] 切换到预览\n\n## 链接与图片\n\n访问[BONYUR的作品集](https://byuwur.co)，或粘贴 https://example.com。\n自动链接同样可用：\u003chttps://byuwur.co> 和 \u003chello@example.com>。\n\n![BONYUR的标志](https://byuwur.github.io/img/logo.png \"BONYUR\")\n\n## 值得编辑的表格\n\n| 姓名 | 职责 |\n| --- | --- |\n| Andres | 开发者 |\n| Sam | 设计师 |\n\n## 值得记住的一句话\n\n> 简单，本就足够复杂。\n> 引用也可以包含**强调**。\n\n使用换行将这些行保留在一起。\\\n这是下一行，在预览中仍属于同一段落。\n\n---\n\n## 代码依然是代码\n\n~~~javascript\nconst markdown = editor.getMarkdown();\n/* 将Markdown保存为文本。\n   阅读时再进行渲染。 */\nconst document = { title: \"写一点文字\", published: true, revision: 1 };\nconsole.log(markdown, document);\n~~~\n\n## 每个标题都有自己的位置\n\n### 为想法留出空间\n\n#### 补充一些细节\n\n##### 添加一条小注释\n\n###### 最小的标题也可以编辑\n\n编辑上面的任意示例。隐藏语法、简洁、辅助、源码和预览使用的都是同一份Markdown。\n" }
         };
-        let sample = samples.en.source;
+        let sample = SAMPLES.en.source;
         const output = document.getElementById("markdown-output");
         const feedback = document.getElementById("feedback");
         const sourceSelect = document.getElementById("document-source");
@@ -1015,7 +1015,7 @@ import "@byuwur/md.edit/style.css";
         }
         const markdownOptions = () => ({ dialect: dialectSelect.value, showCodeLanguage: showLanguage.checked });
         const editorRoot = document.getElementById("editor");
-        const editorOptions = {
+        const EDITOR_OPTIONS = {
           sourceType: "text",
           shortcuts: true,
           codeHighlighting: true,
@@ -1025,7 +1025,7 @@ import "@byuwur/md.edit/style.css";
           translations: {}
         };
         const editor = byMDeditor(editorRoot, sample, {
-          ...editorOptions,
+          ...EDITOR_OPTIONS,
           ...markdownOptions(),
           onChange(markdown) {
             ++fileRequest;
@@ -1042,14 +1042,14 @@ import "@byuwur/md.edit/style.css";
         window.playgroundEditor = editor;
         // ===== EDITOR CONFIGURATION =====
         const tools = ["heading", ...Array.from(editorRoot.querySelectorAll(".byEDtoolbar [data-command]"), (button) => button.dataset.command)];
-        const visibilityOptions = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "controlsCompact", "statusBar"];
+        const VISIBILITY_OPTIONS = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "controlsCompact", "statusBar"];
         const modeSelect = document.getElementById("syntax-mode");
         const paletteSelect = document.getElementById("playground-palette");
         const languageSelect = document.getElementById("editor-language");
         const languageSelects = document.querySelectorAll("[data-editor-language]");
-        for (const picker of languageSelects) for (const [code, example] of Object.entries(samples)) picker.add(new Option(example.name, code));
+        for (const picker of languageSelects) for (const [code, example] of Object.entries(SAMPLES)) picker.add(new Option(example.name, code));
         const updateSampleLanguage = () => {
-          sample = samples[editor.getLanguage()]?.source ?? samples.en.source;
+          sample = SAMPLES[editor.getLanguage()]?.source ?? SAMPLES.en.source;
           // Translated examples belong to the demo; never overwrite edited or imported Markdown.
           if (documents.showcase.source !== documents.showcase.original) return;
           documents.showcase = { source: sample, original: sample };
@@ -1074,11 +1074,11 @@ import "@byuwur/md.edit/style.css";
               containerBackgroundColor: editorRoot.style.getPropertyValue("--by-view-container-bg") || null,
               syntax: modeSelect.value,
               ...markdownOptions(),
-              ...editorOptions,
+              ...EDITOR_OPTIONS,
               tools,
               language: languageSelect.value,
               toolbar: document.getElementById("toolbar").checked,
-              ...Object.fromEntries(visibilityOptions.map((name) => [name, document.getElementById(name).checked])),
+              ...Object.fromEntries(VISIBILITY_OPTIONS.map((name) => [name, document.getElementById(name).checked])),
               animations,
               appearAnimation: document.getElementById("appearAnimation").checked
             },
@@ -1086,7 +1086,7 @@ import "@byuwur/md.edit/style.css";
             2
           );
         }
-        for (const name of visibilityOptions)
+        for (const name of VISIBILITY_OPTIONS)
           document.getElementById(name).addEventListener("change", (event) => {
             editor.setControls({ [name]: event.target.checked });
             syncOptions();
@@ -1236,7 +1236,7 @@ import "@byuwur/md.edit/style.css";
           const mdPath = cdn ? "https://cdn.jsdelivr.net/npm/@byuwur/md.view@latest/" : "";
           const codePath = cdn ? "https://cdn.jsdelivr.net/npm/@byuwur/code.view@latest/" : "";
           const editorPath = cdn ? "https://cdn.jsdelivr.net/npm/@byuwur/md.edit@latest/" : "";
-          const endScript = "</" + "script>";
+          const END_SCRIPT = "</" + "script>";
           // prettier-ignore
           renderIntegration(/* HTML */ `<!doctype html>
 <html lang="en">
@@ -1247,9 +1247,9 @@ import "@byuwur/md.edit/style.css";
     <link rel="stylesheet" href="${mdPath}md${min}.css" />
     <link rel="stylesheet" href="${codePath}code${min}.css" />
     <link rel="stylesheet" href="${editorPath}md.edit${min}.css" />
-    ${`<script src="${codePath}code${min}.js" defer>${endScript}
-    <script src="${mdPath}md${min}.js" defer>${endScript}
-    <script src="${editorPath}md.edit${min}.js" defer>${endScript}`}
+    ${`<script src="${codePath}code${min}.js" defer>${END_SCRIPT}
+    <script src="${mdPath}md${min}.js" defer>${END_SCRIPT}
+    <script src="${editorPath}md.edit${min}.js" defer>${END_SCRIPT}`}
   </head>
   <body>
     <div id="document" class="light" data-theme="github"></div>
@@ -1258,7 +1258,7 @@ import "@byuwur/md.edit/style.css";
         const editor = byMDeditor(document.getElementById("document"), "# Hello\\n\\nStart writing.");
         // Read editor.getMarkdown() when your application saves.
       });
-    ${endScript}`}
+    ${END_SCRIPT}`}
   </body>
 </html>`);
           document.getElementById("integration-note").textContent = cdn
@@ -1420,11 +1420,11 @@ import "@byuwur/md.edit/style.css";
 
       function initAppearance(target, syncOptions) {
         const fields = [document.getElementById("preview-bg"), document.getElementById("preview-container-bg")];
-        const properties = ["--by-view-document-bg", "--by-view-container-bg"];
+        const PROPERTIES = ["--by-view-document-bg", "--by-view-container-bg"];
         const apply = () => {
           fields.forEach((field, index) => {
-            if (field.checkValidity() && field.value) target.style.setProperty(properties[index], field.value);
-            else target.style.removeProperty(properties[index]);
+            if (field.checkValidity() && field.value) target.style.setProperty(PROPERTIES[index], field.value);
+            else target.style.removeProperty(PROPERTIES[index]);
           });
           syncOptions();
           document.getElementById("appearance-status").textContent = fields.some((field) => !field.checkValidity()) ? "Enter a CSS color or transparent." : "";
@@ -1440,7 +1440,7 @@ import "@byuwur/md.edit/style.css";
         document.getElementById("copy-appearance").addEventListener("click", async () => {
           if (fields.some((field) => !field.checkValidity())) return apply();
           const rules = fields
-            .map((field, index) => (field.value ? `  ${properties[index]}: ${field.value};` : ""))
+            .map((field, index) => (field.value ? `  ${PROPERTIES[index]}: ${field.value};` : ""))
             .filter(Boolean)
             .join("\n");
           try {
