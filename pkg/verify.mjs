@@ -30,9 +30,9 @@ try {
     for (const file of typeof target === "string" ? [target] : Object.values(target)) await access(path.join(installed, file));
   }
   execFileSync(process.execPath, ["--input-type=module", "-e", `import {createInstance} from "${pkg.name}"; if (typeof createInstance !== "function") throw Error("Missing module entry");`], { cwd: consumer });
-  const sample = "PACKAGE_SAMPLE";
+  const SAMPLE = "PACKAGE_SAMPLE";
   const imports = `import {createInstance} from "${pkg.name}"; import "${pkg.name}/style.css";`;
-  const example = `const view = createInstance(document.body, ${JSON.stringify(sample)}, { dialect: "gfm" }); await view.ready; view.api.setShowCodeLanguage(false); view.destroy();`;
+  const example = `const view = createInstance(document.body, ${JSON.stringify(SAMPLE)}, { dialect: "gfm" }); await view.ready; view.api.setShowCodeLanguage(false); view.destroy();`;
   await writeFile(path.join(consumer, "consumer.mts"), imports + example);
   for (const [module, resolution] of [
     ["ESNext", "Bundler"],
@@ -66,7 +66,7 @@ try {
     const host = new Element();
     if (host.localName !== MDedit) throw Error("Unexpected custom element name");
     defineElement("package-test");
-    host.value = ${JSON.stringify(sample)};
+    host.value = ${JSON.stringify(SAMPLE)};
     host.addEventListener("ready", () => document.body.dataset.ready = "true");
     host.addEventListener("view-error", e => document.body.dataset.error = String(e.detail));
     document.body.append(host);`,

@@ -19,8 +19,8 @@ export default byMDeditor;
 
 const owners = new WeakMap();
 
-const controls = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "statusBar", "controlsCompact"];
-const setters = {
+const CONTROLS = ["credits", "toolbarToggle", "syntaxSelect", "previewToggle", "themeToggle", "fontSizeControls", "paletteSelect", "statusBar", "controlsCompact"];
+const SETTERS = {
   dialect: ["setDialect", "gfm"],
   showCodeLanguage: ["setShowCodeLanguage", true],
   language: ["setLanguage", "auto"],
@@ -113,7 +113,7 @@ export function createInstance(host, value, options = {}, onChange) {
       const keys = Object.keys(changes);
       const sourceChanged = !Object.is(input, value) || "sourceType" in changes;
       const remote = input && next.sourceType !== "text" && ((typeof input === "object" && "url" in input) || (typeof input === "string" && /^(?:https?:\/\/|\.{1,2}\/|\/(?![/*]))[^\s]+$/i.test(input)));
-      const remount = keys.some((key) => !controls.includes(key) && !(key in setters) && !["onChange", "sourceType", "theme", "palette", "label", "placeholder"].includes(key));
+      const remount = keys.some((key) => !CONTROLS.includes(key) && !(key in SETTERS) && !["onChange", "sourceType", "theme", "palette", "label", "placeholder"].includes(key));
       pending?.cancel();
       pending = undefined;
       if (composing && (remount || sourceChanged || "syntax" in changes || "dialect" in changes)) {
@@ -138,8 +138,8 @@ export function createInstance(host, value, options = {}, onChange) {
         if (selection) api.setSelection(selection.anchor, selection.focus);
       } else {
         for (const key of keys) {
-          if (key in setters) {
-            const [method, fallback] = setters[key];
+          if (key in SETTERS) {
+            const [method, fallback] = SETTERS[key];
             api[method](changes[key] ?? fallback);
           }
         }
@@ -163,8 +163,8 @@ export function createInstance(host, value, options = {}, onChange) {
           );
           source.placeholder = placeholder;
         }
-        if (keys.some((key) => controls.includes(key))) {
-          const visibility = Object.fromEntries(keys.filter((key) => controls.includes(key)).map((key) => [key, next[key] ?? !["statusBar", "controlsCompact"].includes(key)]));
+        if (keys.some((key) => CONTROLS.includes(key))) {
+          const visibility = Object.fromEntries(keys.filter((key) => CONTROLS.includes(key)).map((key) => [key, next[key] ?? !["statusBar", "controlsCompact"].includes(key)]));
           api.setControls(visibility);
         }
         changeListener = next.onChange;

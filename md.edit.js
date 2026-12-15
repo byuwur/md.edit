@@ -14,11 +14,11 @@
   // ===== METADATA =====
   byMDeditor.VERSION = "3.2"; // 2026-12-11
   // Mirrored helpers are checked by code.view/.github/scripts/check-family.mjs.
-  const componentName = "MD.edit";
-  const themeFile = "md";
+  const COMPONENT_NAME = "MD.edit";
+  const THEME_FILE = "md";
 
   // ===== CONSTANTS =====
-  const tools = [
+  const TOOLS = [
     ["undo", "rotate-left"],
     ["redo", "rotate-right"],
     ["bold", "bold"],
@@ -36,17 +36,17 @@
     ["details", "caret-down"],
     ["horizontalRule", "minus"]
   ];
-  const shortcutKeys = { bold: "B", italic: "I", undo: "Z", redo: "Shift + Z" };
-  const wraps = { bold: "**", italic: "*", strikethrough: "~~", inlineCode: "`" };
-  const modes = ["no-code", "clean", "assisted", "source"];
-  const formatTypes = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" };
-  const gfmTools = ["strikethrough", "checklist", "table"];
+  const SHORTCUT_KEYS = { bold: "B", italic: "I", undo: "Z", redo: "Shift + Z" };
+  const WRAPS = { bold: "**", italic: "*", strikethrough: "~~", inlineCode: "`" };
+  const MODES = ["no-code", "clean", "assisted", "source"];
+  const FORMAT_TYPES = { bold: "strong", italic: "em", strikethrough: "del", inlineCode: "code" };
+  const GFM_TOOLS = ["strikethrough", "checklist", "table"];
   const validateDialect = (value) => {
     if (value !== "gfm" && value !== "commonmark") throw new RangeError("Markdown dialect must be gfm or commonmark.");
     if (value === "commonmark" && global.byMDviewer && !global.byMDviewer.dialects?.includes(value)) throw new Error("CommonMark mode requires a version of MD.view with dialect support.");
   };
-  const imageSizes = ["default", "original", "xs", "small", "regular", "large", "xl"];
-  const tableTools = [
+  const IMAGE_SIZES = ["default", "original", "xs", "small", "regular", "large", "xl"];
+  const TABLE_TOOLS = [
     ["tableRowAbove", "arrow-up"],
     ["tableColumnLeft", "arrow-left"],
     ["tableRowBelow", "arrow-down"],
@@ -54,13 +54,13 @@
     ["tableRowRemove", "minus"],
     ["tableColumnRemove", "minus"]
   ];
-  const modeDescriptions = {
+  const MODE_DESCRIPTIONS = {
     "no-code": "descriptionNoCode",
     clean: "descriptionClean",
     assisted: "descriptionAssisted",
     source: "descriptionSource"
   };
-  const palettes = {
+  const PALETTES = {
     paletteEssentials: {
       github: "GitHub",
       monokai: "Monokai",
@@ -124,10 +124,10 @@
   // ===== STATE =====
   const instances = new WeakMap();
   const warnedLanguages = new Set();
-  const extraPalettes = new Set(
-    Object.values(palettes)
+  const EXTRA_PALETTES = new Set(
+    Object.values(PALETTES)
       .flatMap(Object.keys)
-      .filter((name) => !Object.hasOwn(palettes.paletteEssentials, name))
+      .filter((name) => !Object.hasOwn(PALETTES.paletteEssentials, name))
   );
   const warnedPalettes = new Set();
   let segmenter;
@@ -166,11 +166,11 @@
 
   // ===== APPEARANCE =====
   const warnMissingThemes = (element, palette = element.dataset.theme) => {
-    if (!extraPalettes.has(palette) || warnedPalettes.has(palette)) return;
+    if (!EXTRA_PALETTES.has(palette) || warnedPalettes.has(palette)) return;
     const document = element.ownerDocument;
-    if (document.defaultView.getComputedStyle(document.documentElement).getPropertyValue(`--by-${themeFile}-themes-loaded`).trim() === "1") return;
+    if (document.defaultView.getComputedStyle(document.documentElement).getPropertyValue(`--by-${THEME_FILE}-themes-loaded`).trim() === "1") return;
     warnedPalettes.add(palette);
-    console.warn(`${componentName}: Palette "${palette}" requires ${themeFile}.themes.css. Import it after ${themeFile}.css. https://${themeFile}.byuwur.co/`);
+    console.warn(`${COMPONENT_NAME}: Palette "${palette}" requires ${THEME_FILE}.themes.css. Import it after ${THEME_FILE}.css. https://${THEME_FILE}.byuwur.co/`);
   };
 
   const getLocalTheme = (target) => {
@@ -1124,7 +1124,7 @@
       showCodeLanguage
     };
     options.historyLimit = Math.max(0, Math.min(1000, Math.trunc(Number(options.historyLimit)) || 0));
-    let syntax = modes.includes(options.syntax) ? options.syntax : "clean";
+    let syntax = MODES.includes(options.syntax) ? options.syntax : "clean";
     // Companion capabilities are captured at mount; loading a newer MD viewer requires reinitialization.
     const rich = typeof global.byMDviewer?.parseInline === "function" && typeof global.byMDviewer?.scanLine === "function";
     if (!rich) {
@@ -1185,7 +1185,7 @@
       languageText[key] = String(translations[key] ?? byMDeditor.locales[language]?.[key] ?? englishText);
     }
     const shortcutModifier = /Mac|iPhone|iPad|iPod/.test(global.navigator?.platform || "") ? "Cmd" : "Ctrl";
-    const buttonTitle = (key) => (options.shortcuts && shortcutKeys[key] ? `${languageText[key]} (${shortcutModifier} + ${shortcutKeys[key]})` : languageText[key]);
+    const buttonTitle = (key) => (options.shortcuts && SHORTCUT_KEYS[key] ? `${languageText[key]} (${shortcutModifier} + ${SHORTCUT_KEYS[key]})` : languageText[key]);
     const announce = (key) => {
       announcement = key;
       status.textContent = languageText[key];
@@ -1219,7 +1219,7 @@
       raw.placeholder = options.placeholder ?? languageText.placeholder;
       toolbar.setAttribute("aria-label", languageText.documentFormatting);
       picker.setAttribute("aria-label", languageText.syntaxVisibility);
-      picker.title = languageText[modeDescriptions[syntax]];
+      picker.title = languageText[MODE_DESCRIPTIONS[syntax]];
       palettePicker.setAttribute("aria-label", languageText.colorPalette);
       for (const group of palettePicker.querySelectorAll("optgroup")) group.label = languageText[group.dataset.messageGroup];
       heading.setAttribute("aria-label", languageText.paragraphStyle);
@@ -1312,7 +1312,7 @@
     const picker = node("select", "byEDselect");
     picker.dataset.control = "syntax";
     picker.setAttribute("aria-label", languageText.syntaxVisibility);
-    for (const mode of modes) {
+    for (const mode of MODES) {
       const key = {
         "no-code": "modeNoCode",
         clean: "modeClean",
@@ -1328,7 +1328,7 @@
     listen(picker, "change", () => api.setSyntaxMode(picker.value));
     const palettePicker = node("select", "byEDselect");
     palettePicker.setAttribute("aria-label", languageText.colorPalette);
-    for (const [label, choices] of Object.entries(palettes)) {
+    for (const [label, choices] of Object.entries(PALETTES)) {
       const group = node("optgroup");
       group.dataset.messageGroup = label;
       group.label = languageText[label];
@@ -1396,13 +1396,13 @@
     });
     if (!options.tools || options.tools.includes("heading")) toolbar.appendChild(heading);
     const commandButtons = new Map();
-    for (const [name, icon] of tools) {
+    for (const [name, icon] of TOOLS) {
       if (options.tools && !options.tools.includes(name)) continue;
       const control = button(name, icon, () => (["link", "image", "table", "codeBlock"].includes(name) ? openDialog(name) : api.command(name)));
       control.dataset.command = name;
       commandButtons.set(name, control);
-      if (gfmTools.includes(name)) control.disabled = options.dialect === "commonmark";
-      if (wraps[name]) control.setAttribute("aria-pressed", "false");
+      if (GFM_TOOLS.includes(name)) control.disabled = options.dialect === "commonmark";
+      if (WRAPS[name]) control.setAttribute("aria-pressed", "false");
     }
     const toolbars = node("div", "byEDtoolbars");
     toolbars.append(bar, toolbar);
@@ -1441,7 +1441,7 @@
         to = Math.max(position.anchor, position.focus);
       // Bound toolbar work while typing plain source. Explicit commands always inspect the owning block.
       const formatting = syntax === "source" && dirty && source.length > 8192 ? null : formattingAt(from);
-      for (const [name, marker] of Object.entries(wraps)) {
+      for (const [name, marker] of Object.entries(WRAPS)) {
         const pressed = !!formatAt(formatting, name, from, to) || !!literalWrapper(from, to, marker, formatting);
         const button = commandButtons.get(name);
         if (button && button.getAttribute("aria-pressed") !== String(pressed)) button.setAttribute("aria-pressed", String(pressed));
@@ -1455,12 +1455,12 @@
     const split = (text, from = 0) => {
       const result = [];
       // Retain each physical separator so edits can preserve mixed source line endings.
-      const pattern = /\r\n|\r|\n/g;
+      const PATTERN = /\r\n|\r|\n/g;
       let cursor = 0,
         match;
-      while ((match = pattern.exec(text))) {
+      while ((match = PATTERN.exec(text))) {
         result.push({ text: text.slice(cursor, match.index), eol: match[0], from: from + cursor });
-        cursor = pattern.lastIndex;
+        cursor = PATTERN.lastIndex;
       }
       result.push({ text: text.slice(cursor), eol: "", from: from + cursor });
       return result;
@@ -1684,7 +1684,7 @@
       row.setAttribute("role", "group");
       row.setAttribute("aria-label", languageText.imageSize);
       row.dataset.messageLabel = "imageSize";
-      for (const value of imageSizes) {
+      for (const value of IMAGE_SIZES) {
         const suffix = ["xs", "xl"].includes(value) ? value.toUpperCase() : value[0].toUpperCase() + value.slice(1);
         const key = `imageSize${suffix}`;
         const button = node("button", "", languageText[key]);
@@ -1790,10 +1790,10 @@
         ensureContextToolbar();
         if (!tableOptions) {
           tableOptions = node("div", "byEDtableTools");
-          for (const [name, icon] of tableTools) {
+          for (const [name, icon] of TABLE_TOOLS) {
             const control = button(name, icon, () => command(name), tableOptions);
             control.dataset.command = name;
-            control.tabIndex = name === tableTools[0][0] ? 0 : -1;
+            control.tabIndex = name === TABLE_TOOLS[0][0] ? 0 : -1;
           }
           listen(tableOptions, "pointerdown", (event) => {
             if (event.target.closest("button")) event.preventDefault();
@@ -2469,7 +2469,7 @@
         else if (from <= emptyCaret) emptyCaret = null;
       }
       // Retain the editing position inside freshly inserted delimiters, even when the line looks like a rule or fence.
-      if (next && next.anchor === next.focus && (wraps[type] || type === "history")) {
+      if (next && next.anchor === next.focus && (WRAPS[type] || type === "history")) {
         const at = next.focus;
         emptyCaret = at > 0 && "*_~`".includes(source[at]) && source[at - 1] === source[at] ? at : null;
       }
@@ -2649,7 +2649,7 @@
       return { from: record.from + start, formats };
     };
     const formatAt = (formatting, name, from, to) => {
-      const type = formatTypes[name];
+      const type = FORMAT_TYPES[name];
       return formatting?.formats.findLast((token) => {
         if (token.type !== type && !(token.type === "strongEm" && (name === "bold" || name === "italic"))) return false;
         const base = formatting.from;
@@ -2771,7 +2771,7 @@
     };
     const command = (name, value) => {
       if (!alive || previewing) return false;
-      if (options.dialect === "commonmark" && (gfmTools.includes(name) || name === "insertTable" || tableTools.some(([action]) => action === name))) return false;
+      if (options.dialect === "commonmark" && (GFM_TOOLS.includes(name) || name === "insertTable" || TABLE_TOOLS.some(([action]) => action === name))) return false;
       finishComposition();
       position = selection();
       const from = Math.min(position.anchor, position.focus),
@@ -2780,7 +2780,7 @@
         undo(name === "redo");
         return true;
       }
-      if (tableTools.some(([action]) => action === name)) return editTable(name);
+      if (TABLE_TOOLS.some(([action]) => action === name)) return editTable(name);
       if (name === "codeLanguage") {
         if (syntax === "source" || typeof value !== "string" || !/^[\w+#.-]*$/.test(value)) return false;
         const record = selectedCode || lines[lineAt(from)];
@@ -2803,7 +2803,7 @@
         return changed;
       }
       if (name === "imageSize") {
-        if (!imageSizes.includes(value)) return false;
+        if (!IMAGE_SIZES.includes(value)) return false;
         const selected = selectedImage && imageMap.get(selectedImage);
         const record = selected?.record || formattingAt(from);
         const token = selected?.token || record?.formats.find((item) => item.type === "image" && record.from + item.from <= from && record.from + item.to >= to);
@@ -2827,7 +2827,7 @@
         return changed;
       }
       const selected = source.slice(from, to);
-      const inline = Object.hasOwn(wraps, name) || name === "link" || name === "image";
+      const inline = Object.hasOwn(WRAPS, name) || name === "link" || name === "image";
       if (inline && /[\r\n]/.test(selected)) {
         announce("inlineSelection");
         return false;
@@ -2844,8 +2844,8 @@
         announce("inlineSelection");
         return false;
       }
-      if (wraps[name]) {
-        let marker = wraps[name];
+      if (WRAPS[name]) {
+        let marker = WRAPS[name];
         const formatting = formattingAt(from, row);
         const token = formatAt(formatting, name, from, to);
         if (token) {
@@ -2857,7 +2857,7 @@
           const remaining = token.type === "strongEm" ? (name === "bold" ? source[start] : source.slice(body - 2, body)) : "";
           // A redundant nested style can lose its own pair while the surrounding style remains intact.
           const nestedStyle = formatting.formats.some(
-            (outer) => outer !== token && (outer.type === formatTypes[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) && outer.bodyFrom <= token.from && outer.bodyTo >= token.to
+            (outer) => outer !== token && (outer.type === FORMAT_TYPES[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) && outer.bodyFrom <= token.from && outer.bodyTo >= token.to
           );
           if (!nestedStyle && from < to && from >= body && to <= stop && (from > body || to < stop)) {
             // Reopen nested styles on each slice so changing a selection cannot strand a delimiter.
@@ -2909,7 +2909,7 @@
         if (from < to && formatting && name !== "inlineCode") {
           // Reapplying a style to a gap joins adjoining spans instead of creating touching delimiter runs.
           for (const item of formatting.formats) {
-            if (item.type !== formatTypes[name]) continue;
+            if (item.type !== FORMAT_TYPES[name]) continue;
             const base = formatting.from;
             if (base + item.to === from && source.slice(base + item.bodyTo, from) === marker) {
               start = base + item.bodyTo;
@@ -2935,12 +2935,12 @@
         const prefix = name === "heading" && Number(value) > 0 ? "#".repeat(Math.min(6, Math.max(1, Number(value)))) + " " : { bulletList: "- ", orderedList: "1. ", checklist: "- [ ] ", blockquote: "> " }[name] || "";
         const original = source.slice(start, end);
         // Match one existing heading, list, task or quote prefix so changing block format can replace just that prefix.
-        const prefixPattern = /^(?: {0,3}#{1,6}(?:\s+|$)|(?:[-+*]|\d+[.)])\s+(\[[ xX]\]\s+)?|> ?)/;
+        const PREFIX_PATTERN = /^(?: {0,3}#{1,6}(?:\s+|$)|(?:[-+*]|\d+[.)])\s+(\[[ xX]\]\s+)?|> ?)/;
         // In CommonMark the checkbox spelling is part of the item's text.
         const keepTaskText = options.dialect === "commonmark" ? "$1" : "";
         const output = original
           .split(/(\r\n|\r|\n)/)
-          .map((line, index) => (index % 2 || (!line.trim() && /[\r\n]/.test(original)) ? line : prefix + line.replace(prefixPattern, keepTaskText)))
+          .map((line, index) => (index % 2 || (!line.trim() && /[\r\n]/.test(original)) ? line : prefix + line.replace(PREFIX_PATTERN, keepTaskText)))
           .join("");
         return change(start, end, output, { anchor: start + prefix.length, focus: start + output.length }, name);
       }
@@ -2953,7 +2953,7 @@
         const label = source.slice(from, to) || value.label || languageText[name === "image" ? "imageDescription" : "linkText"];
         const url = value.url.replaceAll("(", "%28").replaceAll(")", "%29").replace(/\s/g, "%20");
         const opening = name === "image" ? "![" : "[";
-        const metadata = name === "image" && imageSizes.includes(value.size) && value.size !== "default" ? `<!-- bymd:size=${value.size} -->` : "";
+        const metadata = name === "image" && IMAGE_SIZES.includes(value.size) && value.size !== "default" ? `<!-- bymd:size=${value.size} -->` : "";
         return change(from, to, `${opening}${label}](${url})${metadata}`, { anchor: from + opening.length, focus: from + opening.length + label.length }, name);
       }
       if (name === "table" || name === "insertTable") {
@@ -3007,7 +3007,7 @@
         codeBlock: "insertCodeBlock"
       }[name];
       const title = node("h2");
-      const titleIcon = node("i", `fa-solid fa-${tools.find(([key]) => key === name)[1]}`);
+      const titleIcon = node("i", `fa-solid fa-${TOOLS.find(([key]) => key === name)[1]}`);
       titleIcon.setAttribute("aria-hidden", "true");
       const titleCaption = node("span", "", languageText[titleKey]);
       titleCaption.dataset.message = titleKey;
@@ -3631,7 +3631,7 @@
       // Change presentation while retaining source and the directed selection.
       setSyntaxMode(mode) {
         if (!alive) return;
-        if (!modes.includes(mode)) throw new RangeError("Syntax mode must be no-code, clean, assisted, or source.");
+        if (!MODES.includes(mode)) throw new RangeError("Syntax mode must be no-code, clean, assisted, or source.");
         if (mode !== "source" && !rich) {
           announce("visualNeedsParser");
           return;
@@ -3644,7 +3644,7 @@
         syntax = mode;
         picker.value = mode;
         element.dataset.syntax = mode;
-        picker.title = languageText[modeDescriptions[mode]];
+        picker.title = languageText[MODE_DESCRIPTIONS[mode]];
         raw.value = source;
         raw.classList.add("byVIEWreveal");
         surface.classList.add("byVIEWreveal");
@@ -3654,7 +3654,7 @@
         queueCode();
         if (!previewing) restore(position, false);
         scheduleToolbar();
-        announce(modeDescriptions[mode]);
+        announce(MODE_DESCRIPTIONS[mode]);
       },
       setDialect(dialect) {
         if (!alive || dialect === options.dialect) return;
@@ -3663,7 +3663,7 @@
         const current = previewing ? savedPosition : selection();
         hideContextToolbar();
         options.dialect = dialect;
-        for (const name of gfmTools) commandButtons.get(name)?.toggleAttribute("disabled", dialect === "commonmark");
+        for (const name of GFM_TOOLS) commandButtons.get(name)?.toggleAttribute("disabled", dialect === "commonmark");
         dirty = true;
         if (previewing) api.setPreview(true);
         else if (syntax !== "source") {
@@ -3844,7 +3844,7 @@
     }
     raw.value = source;
     picker.value = syntax;
-    picker.title = languageText[modeDescriptions[syntax]];
+    picker.title = languageText[MODE_DESCRIPTIONS[syntax]];
     element.dataset.syntax = syntax;
     raw.hidden = syntax !== "source";
     surface.hidden = syntax === "source";
