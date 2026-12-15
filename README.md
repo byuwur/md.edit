@@ -68,7 +68,7 @@ Use plain JavaScript, a web component or an adapter for React, Vue, Svelte, Angu
 npm install @byuwur/md.edit@latest
 ```
 
-The examples import the base stylesheet. Add `@byuwur/md.edit/themes.css` for optional palettes. The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library’s classic global.
+The examples import the base stylesheet. Add `@byuwur/md.edit/themes.css` for optional palettes. The package uses modern ES modules with top-level await. Mount it on the client. The browser uses the first loaded copy of this library's classic global.
 
 | Entry                                 | Verified consumer versions                                               |
 | ------------------------------------- | ------------------------------------------------------------------------ |
@@ -414,7 +414,7 @@ Destroying an editor commits any active composition before cleanup, so `onChange
 | Option             | Default                                 | Meaning                                                                                                                     |
 | ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `dialect`          | `"gfm"`                                 | Markdown dialect for editing and Preview. Use `"commonmark"` for core syntax.                                               |
-| `showCodeLanguage` | `true`                                  | Display a fence’s declared language in Preview.                                                                             |
+| `showCodeLanguage` | `true`                                  | Display a fence's declared language in Preview.                                                                             |
 | `syntax`           | `"clean"`                               | `"no-code"`, `"clean"`, `"assisted"`, or `"source"`.                                                                        |
 | `language`         | `"auto"`                                | Controls language; a language tag such as `"es"`, or automatic detection.                                                   |
 | `translations`     | `{}`                                    | Per-instance text overrides, using the keys in `byMDeditor.locales.en`.                                                     |
@@ -531,7 +531,7 @@ The translated sample documents and language names live only in `index.html`. Th
 
 The editor defaults to GitHub Flavored Markdown. `editor.setDialect("commonmark")` switches the current document to core syntax and disables the table, checklist, and strikethrough commands. Switching back to `"gfm"` restores them. Source, selection, and undo history survive the switch. The playground remembers the dialect and code-language preference across visits.
 
-Choose **Details** to wrap a selection in a collapsible README section. Type over the selected summary to name it, then open Preview to expand or collapse it. Both dialects follow MD.view’s supported HTML rules. Full-document Preview also resolves reference definitions, nested lists, and relative links and images in fetched READMEs. Use `editor.setShowCodeLanguage(false)` to hide fence labels.
+Choose **Details** to wrap a selection in a collapsible README section. Type over the selected summary to name it, then open Preview to expand or collapse it. Both dialects follow MD.view's supported HTML rules. Full-document Preview also resolves reference definitions, nested lists, and relative links and images in fetched READMEs. Use `editor.setShowCodeLanguage(false)` to hide fence labels.
 
 Dialect switching and code-language labels require MD.view 4 or newer. With an older companion, the editor keeps its existing GFM editing behavior. The local playground server loads the sibling MD.view checkout.
 
@@ -551,7 +551,7 @@ Keyboard access, labeled controls, native dialogs, focus indicators, reduced mot
 
 ## Themes
 
-The editor shares MD.view’s themes. Use `theme` for light or dark mode and `palette` for the color scheme. GitHub is the default palette. Monokai, Solarized and High Contrast are also built in. Load [md.themes.css](https://github.com/byuwur/md.view/blob/main/md.themes.css) after the base stylesheet for the other palettes.
+The editor shares MD.view's themes. Use `theme` for light or dark mode and `palette` for the color scheme. GitHub is the default palette. Monokai, Solarized and High Contrast are also built in. Load [md.themes.css](https://github.com/byuwur/md.view/blob/main/md.themes.css) after the base stylesheet for the other palettes.
 
 Options override container settings. Omit an option or pass `null` to keep its current value. Invalid appearance values throw `RangeError` before replacing the document.
 
@@ -561,7 +561,7 @@ Options override container settings. Omit an option or pass `null` to keep its c
 <div id="viewer" class="dark" data-theme="github"></div>
 ```
 
-Use **Copy CSS** in the playground to export appearance settings. Set `--by-view-document-bg` for the outer background and `--by-view-container-bg` for panels and controls. Define custom palette variables on the component’s mode class and `[data-theme]` selector. For example:
+Use **Copy CSS** in the playground to export appearance settings. Set `--by-view-document-bg` for the outer background and `--by-view-container-bg` for panels and controls. Define custom palette variables on the component's mode class and `[data-theme]` selector. For example:
 
 ```css
 .byMDeditor.dark[data-theme="my-ocean"] {
@@ -588,7 +588,7 @@ npm run release:test
 
 [CI](.github/workflows/rendering.yml) runs Chromium, Firefox and WebKit by default. Manual runs can target one browser.
 
-The [release workflow](.github/workflows/release.yml) tests the regular and minified ZIPs. Both contain the runtime files, README and license. The build manifest records the version and source commit. The local build writes `dist/assets/` and `dist/RELEASE_NOTES.md`. Use `--offline` for local minification. Publish by pushing a version tag matching the library’s `VERSION` (for example, `v2` for version 2).
+The [release workflow](.github/workflows/release.yml) tests the regular and minified ZIPs. Both contain the runtime files, README and license. The build manifest records the version and source commit. The local build writes `dist/assets/` and `dist/RELEASE_NOTES.md`. Use `--offline` for local minification. Publish by pushing a version tag matching the library's `VERSION` (for example, `v2` for version 2).
 
 Run `npm run verify:package` to pack, install and check this package in a fresh consumer. It prints the tested tarball path and SHA-512. For the first public npm release, verify that the tag and its commit on `main` both passed the release checks before running `npm publish <verified-tarball-path> --access public --ignore-scripts`. For subsequent releases, configure the npm trusted publisher for this repository, workflow `release.yml`, environment `npm`. A matching tag waits for the same commit to pass the release workflow on `main` before publishing the GitHub release and then the verified npm tarball. To retry an unpublished npm version, dispatch the workflow on that tag. The retry requires the same passing checks and a published GitHub release for that commit. Publish MD.view first. For local work before publication, install development dependencies with `npm install --ignore-scripts --no-save --package-lock=false <md.view-tarball>`, then verify the editor with `npm run verify:package -- <md.view-tarball>`.
 
