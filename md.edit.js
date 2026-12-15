@@ -1184,7 +1184,7 @@
     for (const [key, englishText] of Object.entries(byMDeditor.locales.en)) {
       languageText[key] = String(translations[key] ?? byMDeditor.locales[language]?.[key] ?? englishText);
     }
-    const shortcutModifier = /Mac|iPhone|iPad|iPod/.test(global.navigator?.platform || "") ? "Cmd" : "Ctrl";
+    const shortcutModifier = ["Mac", "iPhone", "iPad", "iPod"].some((name) => global.navigator?.platform?.includes(name)) ? "Cmd" : "Ctrl";
     const buttonTitle = (key) => (options.shortcuts && SHORTCUT_KEYS[key] ? `${languageText[key]} (${shortcutModifier} + ${SHORTCUT_KEYS[key]})` : languageText[key]);
     const announce = (key) => {
       announcement = key;
@@ -2881,8 +2881,8 @@
             };
             // Delimiters next to whitespace cannot open or close emphasis. Keep boundary spaces outside the pair.
             const styled = (text, open, close) => text.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, before, middle, after) => before + (middle ? open + middle + close : "") + after);
-            const open = source.slice(start, body).replace(/_/g, "*"),
-              close = source.slice(stop, end).replace(/_/g, "*");
+            const open = source.slice(start, body).replaceAll("_", "*"),
+              close = source.slice(stop, end).replaceAll("_", "*");
             const left = styled(slice(token, body, from), open, close),
               right = styled(slice(token, to, stop), open, close);
             const middle = styled(slice(token, from, to), remaining, remaining);
@@ -3213,7 +3213,7 @@
       // and structural edits still pass through the parser and the mapped DOM patch.
       const wordInput = type === "insertText" && from === to && /^[\p{L}\p{N} ,.;?!'-]+$/u.test(event.data || "") && !(event.data.endsWith("!") && source[to] === "[");
       const wordDelete = ["deleteContentBackward", "deleteContentForward"].includes(type) && from < to && position.anchor === position.focus && /^[\p{L}\p{N} ,.;?!'-]+$/u.test(source.slice(from, to));
-      if (syntax !== "source" && event.isTrusted && nativeRangeMatches && (wordInput || wordDelete) && source.length + (event.data?.length || 0) <= 2000000 && !(/ $/.test(event.data || "") && /[*_~`]/.test(source[to] || ""))) {
+      if (syntax !== "source" && event.isTrusted && nativeRangeMatches && (wordInput || wordDelete) && source.length + (event.data?.length || 0) <= 2000000 && !(event.data?.endsWith(" ") && "*_~`".includes(source[to]))) {
         const selected = document.getSelection(),
           target = wordDelete ? targetRange?.startContainer : selected?.focusNode,
           mapped = textMap.get(target);
@@ -3600,7 +3600,7 @@
       if (value.length > 2000000) throw new RangeError("Document exceeds 2,000,000 characters.");
       finishComposition();
       hideContextToolbar();
-      documentURL = url && /^https?:\/\//i.test(url) ? url : undefined;
+      documentURL = url && ["http://", "https://"].some((prefix) => url.toLowerCase().startsWith(prefix)) ? url : undefined;
       source = value;
       emptyCaret = null;
       eol = source.match(/\r\n|\r|\n/)?.[0] || "\n";
