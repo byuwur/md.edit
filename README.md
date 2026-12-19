@@ -4,7 +4,7 @@
   File: README.md
   Desc: Introduces MD.edit and documents its usage and setup.
   Deps: None.
-  Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+  Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
 -->
 
 Edit Markdown visually or as source and preview the result.
@@ -598,4 +598,4 @@ Run `npm run verify:package` to pack, install and check this package in a fresh 
 
 ## License
 
-[MIT](LICENSE.md) (c) Andres Trujillo [Mateus] byUwUr
+[MIT](LICENSE.md) (c) Andrés Trujillo [Mateus] @byUwUr

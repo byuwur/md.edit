@@ -2,7 +2,7 @@
  * File: __tests__/performance.cjs
  * Desc: Checks rendering performance for md.edit.
  * Deps: node:assert/strict, node:path, node:fs/promises, playwright.
- * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 const assert = require("node:assert/strict");

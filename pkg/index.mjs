@@ -2,7 +2,7 @@
  * File: pkg/index.mjs
  * Desc: Exports the package entry points for ES module consumers.
  * Deps: @byuwur/md.view, ../md.edit.js.
- * Copyright (c) 2026 Andres Trujillo [Mateus] byUwUr
+ * Copyright (c) 2026 Andrés Trujillo [Mateus] @byUwUr
  */
 
 import "@byuwur/md.view";
