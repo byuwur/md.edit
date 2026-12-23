@@ -45,8 +45,13 @@ const server = http.createServer(async (request, response) => {
     if (file === "index.html") {
       content = content.toString().replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@byuwur\/(md\.view|code\.view)@latest\/([\w.]+)\.min\.(css|js)/g, "/$1/$2.$3");
     }
+    let contentType = "text/javascript";
+    if (file.endsWith(".html")) contentType = "text/html; charset=UTF-8";
+    if (file.endsWith(".css")) contentType = "text/css";
+    if (file.endsWith(".png")) contentType = "image/png";
+    if (file === "LICENSE") contentType = "text/plain; charset=UTF-8";
     response.writeHead(200, {
-      "Content-Type": file.endsWith("html") ? "text/html; charset=UTF-8" : file.endsWith("css") ? "text/css" : file.endsWith(".png") ? "image/png" : file === "LICENSE" ? "text/plain; charset=UTF-8" : "text/javascript",
+      "Content-Type": contentType,
       "Cache-Control": "no-store"
     });
     response.end(content);
