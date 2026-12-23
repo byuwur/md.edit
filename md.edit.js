@@ -2785,7 +2785,9 @@
             // A one-column table still needs a pipe when its original rows omitted outer borders.
             if (cells.length === 2 && !outerPipes) row.text = `|${row.text}|`;
           } else {
-            const content = rowNumber === 0 ? languageText.column.replaceAll("{number}", String(index + 1)) : rowNumber === 1 ? "---" : "";
+            let content = "";
+            if (rowNumber === 0) content = languageText.column.replaceAll("{number}", String(index + 1));
+            if (rowNumber === 1) content = "---";
             const offset = index < cells.length ? bounds[index].from : bounds.at(-1).to;
             // Pad short imported rows up to the insertion column without rewriting their existing cells.
             const inserted = index < cells.length ? ` ${content} |` : `${"|  ".repeat(index - cells.length)}| ${content} `;
@@ -2833,7 +2835,11 @@
           delta = nextLanguage.length - (end - start),
           keepToolbar = Boolean(selectedCode);
         /** Map a source offset past the replaced language token without changing selection direction. @param {number} offset @returns {number} */
-        const adjust = (offset) => (offset <= start ? offset : offset >= end ? offset + delta : start + nextLanguage.length);
+        const adjust = (offset) => {
+          if (offset <= start) return offset;
+          if (offset >= end) return offset + delta;
+          return start + nextLanguage.length;
+        };
         const changed = change(start, end, nextLanguage, { anchor: adjust(position.anchor), focus: adjust(position.focus) }, name);
         if (changed && keepToolbar) {
           showCodeToolbar(lines[lineAt(opening.from)]);
@@ -2872,7 +2878,8 @@
         return false;
       }
       // Block styles apply to the intersected lines. The line after a selected newline belongs to the next block.
-      const limit = Math.max(from, to - (selected.endsWith("\r\n") ? 2 : /[\r\n]$/.test(selected) ? 1 : 0));
+      const trailingBreak = selected.match(/\r\n$|[\r\n]$/)?.[0] ?? "";
+      const limit = Math.max(from, to - trailingBreak.length);
       const records = commandLines(from, limit);
       if (syntax === "no-code" && records.some((record) => record.meta.type === "source")) {
         announce("readOnlyBlock");
@@ -2893,7 +2900,8 @@
           const body = formatting.from + token.bodyFrom,
             stop = formatting.from + token.bodyTo;
           // Removing one style from combined emphasis retains the other pair of delimiters.
-          const remaining = token.type === "strongEm" ? (name === "bold" ? source[start] : source.slice(body - 2, body)) : "";
+          let remaining = "";
+          if (token.type === "strongEm") remaining = name === "bold" ? source[start] : source.slice(body - 2, body);
           // A redundant nested style can lose its own pair while the surrounding style remains intact.
           const nestedStyle = formatting.formats.some(
             (outer) => outer !== token && (outer.type === FORMAT_TYPES[name] || (outer.type === "strongEm" && (name === "bold" || name === "italic"))) && outer.bodyFrom <= token.from && outer.bodyTo >= token.to
@@ -3134,12 +3142,13 @@
       });
       dialogListen(form, "submit", (event) => {
         event.preventDefault();
-        const value =
-          name === "table"
-            ? { rows: Number(fields.rows.value), columns: Number(fields.columns.value) }
-            : name === "codeBlock"
-              ? fields.language.value
-              : { url: fields.url.value, label: fields.label.value, ...(name === "image" ? { size: fields.size.dataset.size } : {}) };
+        let value;
+        if (name === "table") value = { rows: Number(fields.rows.value), columns: Number(fields.columns.value) };
+        else if (name === "codeBlock") value = fields.language.value;
+        else {
+          value = { url: fields.url.value, label: fields.label.value };
+          if (name === "image") value.size = fields.size.dataset.size;
+        }
         close();
         command(name, value);
       });
@@ -3178,7 +3187,11 @@
         token;
       // Walk outward through nested formats before crossing their hidden delimiters.
       while ((token = record.formats.find((item) => (backward ? edge === record.from + item.bodyFrom || edge === record.from + item.to : edge === record.from + item.bodyTo || edge === record.from + item.from)))) {
-        const next = record.from + (backward ? (edge === record.from + token.to ? token.bodyTo : token.from) : edge === record.from + token.from ? token.bodyFrom : token.to);
+        const relative = edge - record.from;
+        let next;
+        if (backward) next = relative === token.to ? token.bodyTo : token.from;
+        else next = relative === token.from ? token.bodyFrom : token.to;
+        next += record.from;
         if (next === edge) break;
         edge = next;
       }
@@ -3331,7 +3344,12 @@
               from = record.from;
               to = record.from + record.text.length;
               inserted = "";
-            } else inserted += meta.type === "task" ? "- [ ] " : meta.type === "ordered" ? `${meta.number + 1}. ` : record.text.slice(0, meta.bodyFrom);
+            } else {
+              let prefix = record.text.slice(0, meta.bodyFrom);
+              if (meta.type === "task") prefix = "- [ ] ";
+              if (meta.type === "ordered") prefix = `${meta.number + 1}. `;
+              inserted += prefix;
+            }
           } else if (type === "insertLineBreak" && !["code", "fenceOpen", "fenceClose"].includes(meta.type)) inserted = "  " + eol;
         }
       } else if (type.startsWith("delete")) {
