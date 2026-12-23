@@ -1084,7 +1084,9 @@
     if (!(element instanceof HTMLElement)) throw new TypeError("byMDeditor: element must be an HTMLElement.");
     // Markdown owns the document. Editable DOM, line records, and Preview are derived views.
     const url = sourceURL(markdown, options);
-    let source = url ? "" : markdown instanceof HTMLElement ? markdown.textContent : (markdown ?? element.textContent);
+    let source = markdown ?? element.textContent;
+    if (markdown instanceof HTMLElement) source = markdown.textContent;
+    if (url) source = "";
     if (typeof source !== "string") throw new TypeError("byMDeditor: Markdown must be a string or HTMLElement.");
     if (source.length > 2000000) throw new RangeError("byMDeditor: maximum document size is 2,000,000 characters.");
     validateDialect(options.dialect === undefined ? "gfm" : options.dialect);
@@ -1956,7 +1958,7 @@
             continue;
           }
           const tag = { strongEm: "strong", link: "span", image: "span" }[token.type] || token.type;
-          const wrapper = node(tag, token.type === "code" ? "byMDinlineCode" : token.type === "link" ? "byMDlink" : "");
+          const wrapper = node(tag, { code: "byMDinlineCode", link: "byMDlink" }[token.type]);
           if (["strong", "strongEm", "em", "del", "code", "image"].includes(token.type) || (syntax === "no-code" && !token.auto && token.type === "link"))
             record.formats.push({
               ...token,
@@ -2045,8 +2047,12 @@
     const renderLine = (record) => {
       const meta = record.meta,
         type = meta.type;
-      const tag =
-        type === "heading" ? `h${meta.level}` : ["bullet", "ordered", "task"].includes(type) ? "li" : type.startsWith("table") ? "tr" : type === "quote" ? "blockquote" : ["code", "fenceOpen", "fenceClose"].includes(type) ? "span" : "div";
+      let tag = "div";
+      if (type === "heading") tag = `h${meta.level}`;
+      if (["bullet", "ordered", "task"].includes(type)) tag = "li";
+      if (type.startsWith("table")) tag = "tr";
+      if (type === "quote") tag = "blockquote";
+      if (["code", "fenceOpen", "fenceClose"].includes(type)) tag = "span";
       let view = record.view;
       if (!view || view.tagName.toLowerCase() !== tag) {
         const replacement = node(tag, "byEDline");
@@ -2169,7 +2175,8 @@
           const old = record.group;
           current = old && old.kind === kind && !used.has(old) ? old : { kind, node: null, content: null };
           if (!current.node) {
-            current.node = node(kind === "bullet" ? "ul" : kind === "ordered" ? "ol" : kind === "fence" ? "pre" : "div", `byEDgroup byEDgroup-${kind}`);
+            const tag = { bullet: "ul", ordered: "ol", fence: "pre" }[kind] ?? "div";
+            current.node = node(tag, `byEDgroup byEDgroup-${kind}`);
             if (kind === "table") {
               const table = node("table", "byMDtable");
               current.content = node("tbody");
