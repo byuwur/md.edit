@@ -1244,7 +1244,12 @@
       for (const group of palettePicker.querySelectorAll("optgroup")) group.label = languageText[group.dataset.messageGroup];
       heading.setAttribute("aria-label", languageText.paragraphStyle);
       imageOptions?.setAttribute("aria-label", languageText.imageSize);
-      if (contextToolbar) contextToolbar.setAttribute("aria-label", languageText[selectedTable ? "table" : selectedCode ? "codeLanguage" : "imageSize"]);
+      if (contextToolbar) {
+        let label = languageText.imageSize;
+        if (selectedCode) label = languageText.codeLanguage;
+        if (selectedTable) label = languageText.table;
+        contextToolbar.setAttribute("aria-label", label);
+      }
       themeButton.title = languageText[getLocalTheme(element) === "dark" ? "lightTheme" : "darkTheme"];
       themeButton.setAttribute("aria-label", themeButton.title);
       for (const record of lines) {
@@ -1692,6 +1697,13 @@
     };
 
     // ===== CONTEXT CONTROLS =====
+    /** Resolve Home, End and wrapping arrow keys in a horizontal row of controls. */
+    const controlIndex = (key, current, count) => {
+      if (key === "Home") return 0;
+      if (key === "End") return count - 1;
+      const step = key === "ArrowRight" ? 1 : -1;
+      return (current + step + count) % count;
+    };
     const markImageSize = (row, value) => {
       row.dataset.size = value;
       for (const button of row.querySelectorAll("button")) {
@@ -1730,7 +1742,7 @@
           event.preventDefault();
           const buttons = [...row.querySelectorAll("button")],
             current = buttons.indexOf(event.target);
-          const index = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+          const index = controlIndex(event.key, current, buttons.length);
           for (const button of buttons) button.tabIndex = button === buttons[index] ? 0 : -1;
           buttons[index].focus({ preventScroll: true });
           buttons[index].scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -1828,7 +1840,9 @@
             const buttons = [...tableOptions.querySelectorAll("button")],
               current = buttons.indexOf(event.target);
             const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[event.key] || (event.key === "Home" ? 1 : -1);
-            let index = event.key === "Home" ? -1 : event.key === "End" ? buttons.length : current;
+            let index = current;
+            if (event.key === "Home") index = -1;
+            if (event.key === "End") index = buttons.length;
             do index = (index + step + buttons.length) % buttons.length;
             while (buttons[index].disabled);
             buttons[index].focus({ preventScroll: true });
@@ -3457,7 +3471,11 @@
         }
         if (options.shortcuts && (event.ctrlKey || event.metaKey) && !event.altKey) {
           const key = event.key.toLowerCase();
-          const name = key === "b" ? "bold" : key === "i" ? "italic" : key === "z" ? (event.shiftKey ? "redo" : "undo") : key === "y" ? "redo" : null;
+          let name;
+          if (key === "b") name = "bold";
+          if (key === "i") name = "italic";
+          if (key === "z") name = event.shiftKey ? "redo" : "undo";
+          if (key === "y") name = "redo";
           if (name) {
             event.preventDefault();
             command(name);
@@ -3614,7 +3632,7 @@
       if (!event.target.matches("button, select") || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       const buttons = [...toolbar.querySelectorAll("button:not(:disabled), select")],
         current = buttons.indexOf(event.target);
-      const index = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      const index = controlIndex(event.key, current, buttons.length);
       event.preventDefault();
       buttons[index]?.focus();
     });
