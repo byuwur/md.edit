@@ -44,6 +44,18 @@ test("MD editor library", { timeout: 30000 }, async (t) => {
   });
 
   // ===== RENDERING BEHAVIOR =====
+  await t.test("host list resets preserve editing markers and task checkboxes", async (t) => {
+    const reset = await page.addStyleTag({ content: "ul, ol, li { list-style: none } li { display: block }" });
+    t.after(() => reset.evaluate((node) => node.remove()));
+    const markers = await page.evaluate(() => {
+      const editor = byMDeditor(root, "- bullet\n- [x] done\n\n3. third");
+      const markers = [...root.querySelectorAll(".byEDsurface li")].map((item) => getComputedStyle(item).listStyleType);
+      editor.destroy();
+      return markers;
+    });
+    assert.deepEqual(markers, ["disc", "none", "decimal"]);
+  });
+
   await t.test("dialect changes preserve Markdown, selection and undo across editing and Preview", async () => {
     if (!(await page.evaluate(() => byMDviewer.dialects?.includes("commonmark")))) {
       assert.equal(

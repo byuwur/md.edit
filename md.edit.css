@@ -155,6 +155,9 @@
   align-items: center;
   justify-content: center;
 }
+.byEDbutton > i {
+  margin: 0;
+}
 .byMDeditor.byEDcompact .byEDbutton {
   min-width: 2.25em;
   gap: 0;
@@ -313,6 +316,8 @@
 }
 .byEDline[data-type="heading"] {
   margin: 0.625em 0 0.375em;
+  font-weight: bold;
+  line-height: inherit;
 }
 .byEDline[data-type="heading"]:first-child {
   margin-top: 0;
@@ -325,6 +330,11 @@
 .byEDgroup-bullet,
 .byEDgroup-ordered {
   padding-left: 1.75em;
+  list-style: revert;
+}
+li.byEDline {
+  display: list-item;
+  list-style: inherit;
 }
 .byEDline[data-type="task"] {
   position: relative;
@@ -540,6 +550,7 @@ fieldset.byEDfield {
 }
 .byEDpreview.byMDdocument {
   font-size: inherit;
+  line-height: inherit;
   margin: 0;
   padding: 0 1rem 1.5rem;
   border: 0;
