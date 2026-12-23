@@ -1119,8 +1119,9 @@ import "@byuwur/md.edit/style.css";
         editorRoot.addEventListener("click", (event) => {
           const toggle = event.target.closest('[data-control="toolbar"]');
           if (toggle) document.getElementById("toolbar").checked = toggle.getAttribute("aria-expanded") === "true";
-          if (toggle || event.target.closest(".byVIEWthemeToggle, .byVIEWfontSize")) syncOptions();
+          if (toggle || event.target.closest(".byVIEWfontSize")) syncOptions();
         });
+        new MutationObserver(syncOptions).observe(editorRoot, { attributes: true, attributeFilter: ["data-theme", "class"] });
         initAppearance(editorRoot, syncOptions);
         syncOptions();
         document.getElementById("animations").addEventListener("change", (event) => {

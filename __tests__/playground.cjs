@@ -133,28 +133,38 @@ test("MD editor playground loads, updates, and copies a starter", { timeout: 300
   assert.equal(JSON.parse(await page.locator("#options-json").inputValue()).fontSizeControls, false);
   await textSizeToggle.check();
   assert.equal(await textSize.isVisible(), true);
-  const colors = await editor.evaluate((viewer) => {
+  const colors = await editor.evaluate(async (viewer) => {
     const surface = viewer.querySelector(".byEDsurface");
     const background = () => getComputedStyle(surface).backgroundColor;
     const toggle = viewer.querySelector(".byVIEWthemeToggle");
     const light = background();
+    toggle.scrollIntoView({ block: "center" });
     toggle.click();
-    const fades = viewer.getAnimations();
-    for (const fade of fades) {
-      fade.pause();
-      fade.currentTime = fade.effect.getTiming().duration / 2;
-    }
-    const middle = background();
-    for (const fade of fades) fade.finish();
+    const transition = viewer.activeViewTransition || document.activeViewTransition;
+    await transition?.ready;
     const dark = background();
+    const animations = document.getAnimations();
+    const fades = animations.filter((animation) => animation.animationName === "by-view-theme-fade");
+    const move = animations.find((animation) => animation.transitionProperty === "transform" && animation.effect.target === toggle);
+    const switchDuration = move?.effect.getTiming().duration;
+    const changingColors = animations.some(({ transitionProperty, effect }) => {
+      if (!transitionProperty || !viewer.contains(effect.target)) return false;
+      return transitionProperty.includes("color") || transitionProperty.startsWith("--");
+    });
+    const durations = fades.map((fade) => fade.effect.getTiming().duration);
+    const rect = toggle.getBoundingClientRect();
+    const clickable = toggle.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    await transition?.finished;
     const theme = JSON.parse(document.getElementById("options-json").value).theme;
     toggle.click();
-    for (const fade of viewer.getAnimations()) fade.finish();
-    return { light, middle, dark, theme, restored: background() };
+    await (viewer.activeViewTransition || document.activeViewTransition)?.finished;
+    return { light, dark, theme, durations, switchDuration, clickable, changingColors, restored: background() };
   });
   assert.notEqual(colors.light, colors.dark);
-  assert.notEqual(colors.middle, colors.light);
-  assert.notEqual(colors.middle, colors.dark);
+  assert.deepEqual(colors.durations, [250]);
+  assert.equal(colors.switchDuration, 300);
+  assert.equal(colors.changingColors, false);
+  assert.equal(colors.clickable, true);
   assert.equal(colors.theme, "dark");
   assert.equal(colors.restored, colors.light);
   await page.evaluate(() => playgroundEditor.setPreview(true));

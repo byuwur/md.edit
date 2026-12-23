@@ -185,6 +185,7 @@
 
   /** Switch the instance mode without replacing its named palette unless one is supplied. */
   const setLocalTheme = (element, mode, palette) => {
+    element.removeAttribute("data-by-view-capture");
     element.classList.toggle("light", mode === "light");
     element.classList.toggle("dark", mode === "dark");
     if (palette != null) element.dataset.theme = palette;
@@ -219,6 +220,32 @@
     element.classList.toggle("byVIEWmotion", animations);
     element.classList.toggle("byVIEWappear", appear);
     return appear;
+  };
+
+  /** Fade one snapshot of this instance while its controls stay live. */
+  const fadeTheme = (element, button, apply) => {
+    // Two clicks before capture cancel each other.
+    if (element.hasAttribute("data-by-view-capture")) {
+      element.removeAttribute("data-by-view-capture");
+      return;
+    }
+    let scope = element;
+    if (!scope.startViewTransition) scope = element.ownerDocument;
+    if (!scope.startViewTransition || scope.activeViewTransition || !CSS.supports("selector(:active-view-transition-type(by-view-theme))")) return apply();
+    if (!parseFloat(getComputedStyle(element).getPropertyValue("--by-view-switch-duration"))) return apply();
+
+    element.setAttribute("data-by-view-capture", "");
+    const transition = scope.startViewTransition({
+      types: ["by-view-theme"],
+      update() {
+        if (!element.hasAttribute("data-by-view-capture")) return;
+        element.removeAttribute("data-by-view-capture");
+        if (element.contains(button)) apply();
+      }
+    });
+    transition.ready.catch(() => {
+      // A skipped capture still runs the update.
+    });
   };
 
   /** Build the theme button. Its owner binds events and synchronizes the current mode. */
@@ -1378,7 +1405,9 @@
     const previewButton = button("preview", "eye", () => api.setPreview(!previewing), controls);
     previewButton.setAttribute("aria-pressed", "false");
     const themeButton = createThemeButton();
-    listen(themeButton, "click", () => api.setTheme(getLocalTheme(element) === "dark" ? "light" : "dark"));
+    listen(themeButton, "click", () => {
+      fadeTheme(element, themeButton, () => api.setTheme(getLocalTheme(element) === "dark" ? "light" : "dark"));
+    });
     controls.append(themeButton);
     const sizes = node("div", "byVIEWfontSizes");
     sizes.setAttribute("role", "group");

@@ -418,7 +418,7 @@ Destroying an editor commits any active composition before cleanup, so `onChange
 | `syntax`           | `"clean"`                               | `"no-code"`, `"clean"`, `"assisted"`, or `"source"`.                                                                        |
 | `language`         | `"auto"`                                | Controls language; a language tag such as `"es"`, or automatic detection.                                                   |
 | `translations`     | `{}`                                    | Per-instance text overrides, using the keys in `byMDeditor.locales.en`.                                                     |
-| `animations`       | `true`                                  | Animate editor interactions and theme backgrounds. Overrides the system motion preference.                                  |
+| `animations`       | `true`                                  | Animate editor interactions and theme switches. Overrides the system motion preference.                                     |
 | `appearAnimation`  | `false`                                 | Fade the editor in on each mount when `animations` is enabled.                                                              |
 | `toolbar`          | `true`                                  | Show formatting tools; users can collapse them.                                                                             |
 | `toolbarToggle`    | `true`                                  | Show the Formatting button that opens or closes the toolbar.                                                                |

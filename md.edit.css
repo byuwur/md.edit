@@ -11,22 +11,6 @@
 @import url("https://cdn.jsdelivr.net/gh/byuwur/spa.js@v23/css/fontawesome.min.css");
 
 /* ===== EDITOR ===== */
-@property --_view-paper {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --_view-surface {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-@property --by-ed-alt {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #eff;
-}
-
 /* Keep host layout transitions out; component rules below opt in to motion. */
 .byMDeditor,
 .byMDeditor *,
@@ -199,7 +183,7 @@
   pointer-events: none;
   border-radius: 50%;
   background: currentColor;
-  transition: transform var(--by-view-motion-duration, 0s) ease-out !important;
+  transition: transform var(--by-view-switch-duration, 0s) cubic-bezier(0.85, 0, 0.15, 1) !important;
 }
 .byEDtoolbar {
   padding: 0.5em 0.75em;
@@ -694,6 +678,7 @@ fieldset.byEDfield {
 /* Initial content is immediate unless the entrance animation is explicitly enabled. */
 .byMDeditor {
   --by-view-motion-duration: 0s;
+  --by-view-switch-duration: 0s;
 }
 .byMDeditor.byVIEWmotion {
   --by-view-motion-duration: 0.2s;
@@ -705,14 +690,38 @@ fieldset.byEDfield {
 .byMDeditor:not(.byVIEWready) {
   transition: none !important;
 }
-/* Interpolate the shared surfaces once, including inside scrolling content. */
+/* Fade the old instance alone. The page and live controls keep accepting input. */
+@keyframes by-view-theme-fade {
+  to {
+    opacity: 0;
+  }
+}
+:active-view-transition-type(by-view-theme) {
+  view-transition-name: none;
+  &::view-transition {
+    pointer-events: none;
+  }
+  &::view-transition-group(by-view) {
+    animation: none !important;
+  }
+  &::view-transition-old(by-view) {
+    animation: by-view-theme-fade 0.25s ease both !important;
+  }
+}
+.byMDeditor[data-by-view-capture] {
+  view-transition-name: by-view;
+}
+@media screen and (forced-colors: none) {
+  .byMDeditor.byVIEWmotion:not([data-theme="high-contrast"], .no-motion, .no-motion *) {
+    --by-view-switch-duration: 0.3s;
+  }
+}
 .byMDeditor.byVIEWready {
-  transition:
-    --_view-paper var(--by-view-motion-duration) linear,
-    --_view-surface var(--by-view-motion-duration) linear,
-    --by-ed-alt var(--by-view-motion-duration) linear,
-    color var(--by-view-motion-duration) steps(2, jump-none),
-    opacity var(--by-view-motion-duration) ease !important;
+  transition: opacity var(--by-view-motion-duration) ease !important;
+}
+/* MD.view 4.2 also targets code inside the editor. Include it in the single fade. */
+.byMDeditor.byVIEWready :is(.byMDinlineCode, .byMDcodeBlock) {
+  transition: none !important;
 }
 .byMDeditor.byVIEWmotion.byVIEWappear:not(.byVIEWready) {
   opacity: 0;
